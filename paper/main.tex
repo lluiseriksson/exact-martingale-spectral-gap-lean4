@@ -1,0 +1,881 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\emergencystretch=2.2em
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dist}{\operatorname{dist}}
+
+\title{\bfseries Variational Spectral Theory of the Quantum Martingale Method:\\
+Sion Duality, Perron--Frobenius Graph Thresholds,\\
+Finite-Size Edge-Mode Bifurcations, and Distance-Resolved Bounds}
+
+\author{%
+Lluis Eriksson\\[3pt]
+{\small Independent Researcher, \"Ostersund, Sweden}\\
+{\small \texttt{editor@airr.science}}
+}
+
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The martingale method of Fannes, Nachtergaele, and Werner (1992) and Nachtergaele (1996) is one of the three classical operator-theoretic pillars for proving uniform spectral gaps of frustration-free quantum many-body Hamiltonians. Building on the one-dimensional range-$\ell=2$ constant $(\sqrt{1-\varepsilon^2}-\varepsilon)_+^2$ of Spitzer and Starr (2003), we analyze the sharp variational constants of the abstract martingale method across arbitrary non-commutation ranges $\ell \ge 2$, finite system sizes, periodic higher-dimensional dependency graphs, and distance-resolved overlap profiles. First, we establish a rank-one orthogonal-projection collapse and a topological monotone cone elimination lemma on arbitrary directed acyclic dependency graphs (DAGs), extending Spitzer--Starr to every range $\ell \ge 2$ with the sharp abstract constant $\Phi_\ell^\star(\varepsilon) = (\sqrt{1-\varepsilon^2} - \varepsilon\sqrt{\ell-1})_+^2$; this strictly improves Nachtergaele's bound $(1-\varepsilon\sqrt{\ell})_+^2$ on all of $(0,1/\sqrt{\ell})$ with critical amplification ratio $\ell/(\ell-1)$. Second, for $\ell=2$ and every finite directed tree, we determine the exact finite-size martingale gap $\Gamma_2(L;\varepsilon)$ for all $L \ge 1$ and $\varepsilon \in [0,1)$ via the Chebyshev--Robin quantization equation $U_L(z) - r^2 U_{L-2}(z) = 0$ ($r = \varepsilon/\sqrt{1-\varepsilon^2}$), yielding the critical law $\Gamma_2(L;1/\sqrt{2}) = 2\sin^2(\pi/(4L))$, an exact finite-size edge-mode bifurcation at $\varepsilon_{\mathrm{edge}}(L) = \sqrt{(L+1)/(2L)}$ with $\Gamma_2 = 1 - \sqrt{L^2-1}/L$, and supercritical localized edge-mode decay $\frac{(r^2-1)^2}{2r^2}r^{-2L}(1 + O(L r^{-2L}))$. Third, for acyclic periodic liftings with nonzero irreducible quotient matrix $B \in \ZZ_{\ge 0}^{m\times m}$, the quadratic change of variables $p_i = x_i^2$ renders the variational energy convex, yielding strong Sion minimax duality, thermodynamic Bloch saturation, and the necessary-and-sufficient Perron--Frobenius threshold $\rho(B D_{\boldsymbol{\varepsilon}}) < 1$; on bipartite $(d_A,d_B)$ filtrations this surpasses the naive maximum-degree threshold $1/\sqrt{d_{\max}+1}$ up to $\varepsilon_c = (1+\sqrt{d_A d_B})^{-1/2}$ with an explicit radical gap formula. Fourth, we prove a Halmos rigidity law $\varepsilon_n^2 \le \sum_{j=1}^{\ell-1}\sigma_{n,j}^2$ for $\sigma_{n,j} = \|(I-g_n)E_{n-j}\|$, explaining why $\ell=2$ admits no single-block refinement while establishing a sharp water-filling bound for $\ell \ge 3$ whose critical threshold strictly exceeds $1/\sqrt{\ell}$ in uniform 1D chains. Fifth, we prove universal dominance of $\Phi_2^\star(\varepsilon)$ over both FNW (1992) and Nachtergaele (1996) on $(0,1/\sqrt{2})$, self-contained full-space saturation by the 1D PVBS spin chain via exact free-fermion equivalence, the exact all-$s$ parity-resolved two-block 1D AKLT overlap $\varepsilon_{\mathrm{AKLT}}^{(2)}(s)$, and immediate finite-volume improvements on the Warzel--Young (2023) $\nu=1/3$ truncated Haldane pseudopotential (reaching $+49.0\%$ at $|\lambda|=7.4$ on the exact finite-volume overlap supremum $f(|\lambda|^2/2)$). Algebraic, polynomial-recurrence, all-$L$ inductive, and integer dual-certificate cores are independently verified in Python (exact $\QQ/\ZZ$, 65-digit interval arithmetic, 41 operator tests) and 34 machine-checked algebraic/certificate theorems in pure-\texttt{Init} Lean 4.36.0.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Quantum spin systems, frustration-free Hamiltonians, spectral gap, martingale method, Sion minimax duality, Perron--Frobenius theory, Chebyshev--Robin quantization, AKLT model, PVBS model, Lean 4 formal verification.
+
+\noindent\textbf{Companion Repository:} \url{https://github.com/lluiseriksson/exact-martingale-spectral-gap-lean4}\\
+(Manuscript: CC-BY-4.0; code, certificates, and Lean 4.36.0 formalization: MIT.)
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Establishing a uniform lower bound on the spectral gap above the ground-state manifold of a frustration-free quantum lattice Hamiltonian $H_\Lambda = \sum_{X \subset \Lambda} h_X \ge 0$ is a central problem in mathematical physics, underpinning exponential decay of correlations, area laws for entanglement entropy, stability of topological phases, and incompressibility in fractional quantum Hall systems~\cite{FNW92,Nac96,NSY19,NWY21,WY23}. Three general operator-theoretic frameworks dominate rigorous gap proofs: finite-size criteria originating with Knabe~\cite{Knabe88} and sharpened by Gosset--Mozgunov~\cite{GM16}, Lemm--Mozgunov~\cite{LM19}, Anshu~\cite{Anshu20}, and Lemm--Lucia~\cite{LL24}; the detectability lemma of Aharonov--Arad--Landau--Vazirani~\cite{AALV09} and Anshu--Arad--Vidick~\cite{AAV16}; and the \emph{martingale method}, originating in classical interacting particle systems~\cite{LY93} and introduced in quantum spin chains by Fannes, Nachtergaele, and Werner~\cite{FNW92}, formalized in abstract projection-filtration form by Nachtergaele~\cite{Nac96}, and applied extensively to dissipative and higher-dimensional models~\cite{KL18,ARL20,NWY21,WY23}.
+
+In Nachtergaele's formulation~\cite[Theorem~5.1]{Nac96}, one considers a finite-dimensional or separable Hilbert space $\HH$ equipped with a decreasing chain of orthogonal ground-space projections $I = G_0 \ge G_1 \ge \dots \ge G_L$, orthogonal martingale increment projections
+\begin{equation}\label{eq:increments}
+E_n := G_{n-1} - G_n \quad (n = 1,\dots,L), \qquad E_n E_m = \delta_{nm} E_n, \qquad \sum_{n=1}^L E_n = I - G_L,
+\end{equation}
+and local block ground-space projections $g_1,\dots,g_L$ (with local excitation projections $Q_n := I - g_n$) satisfying three structural hypotheses for an integer non-commutation range $\ell \ge 2$ (denoted $d_2$ in~\cite{Nac96,WY23}) and overlap bound $\varepsilon \in [0,1)$:
+\begin{enumerate}[label=\textbf{(H\arabic*)},leftmargin=2.8em]
+\item \emph{Local energy domination:} $H \ge \frac{\gamma_{\mathrm{loc}}}{d_1} \sum_{n=1}^L (I - g_n) = \frac{\gamma_{\mathrm{loc}}}{d_1}\sum_{n=1}^L Q_n$.
+\item \emph{Range-$\ell$ causal commutation:} $G_n \le g_n$ (equivalently $Q_n E_m = 0$ for all $m > n$ and $Q_n G_L = 0$) and $[g_n, E_m] = 0$ for all $m \le n - \ell$ (equivalently $[Q_n, E_m] = 0$ for all $m \le n - \ell$).
+\item \emph{Martingale overlap bound:} $\|g_n E_n\| \le \varepsilon$ for all $n = 1,\dots,L$ (equivalently $E_n Q_n E_n \ge (1-\varepsilon^2)E_n$), with $g_1 = G_1$ (so $Q_1 E_1 = E_1$, $\varepsilon_1 = 0$).
+\end{enumerate}
+Under \textbf{(H1)}--\textbf{(H3)}, Nachtergaele~\cite{Nac96} proved that whenever $\varepsilon < 1/\sqrt{\ell}$, the operator sum satisfies
+\begin{equation}\label{eq:nac-bound}
+\left.\sum_{n=1}^L Q_n \right|_{(I-G_L)\HH} \ge \Phi_\ell^{\mathrm{Nac}}(\varepsilon) := \big(1 - \varepsilon\sqrt{\ell}\big)_+^2,
+\end{equation}
+where $t_+ := \max(t,0)$. For one-dimensional chains with $\ell=2$, Spitzer and Starr~\cite{SS03} ingeniously improved the asymptotic constant in~\eqref{eq:nac-bound} to $(\sqrt{1-\varepsilon^2}-\varepsilon)_+^2$ (written in their convention $\varepsilon_{\mathrm{SS}} = \varepsilon^2 < 1/2$) via a one-dimensional induction on system length, enabling an exact gap bound for the spin-$1/2$ ferromagnetic XXZ chain with kink boundary conditions. However, their induction was tailored specifically to uniform 1D chains with $\ell = 2$. Consequently, modern applications with $\ell \ge 3$, including the fractional quantum Hall $\nu = 1/3$ truncated Haldane pseudopotential analyses of Nachtergaele--Warzel--Young~\cite{NWY21} and Warzel--Young~\cite{WY23} (where $\ell = d_2 = 3$), continue to rely on Nachtergaele's bound~\eqref{eq:nac-bound}, while tensor-network gap analyses such as Rozm\'an--Moln\'ar--Schuch~\cite{RMS26} rely on the Fannes--Nachtergaele--Werner (FNW) two-block anticommutator bound $1 - 2\varepsilon$~\cite{FNW92}, which vanishes at $\varepsilon = 1/2$.
+
+\subsection{General DAG Formulation and Statement of Main Results}
+
+To unify 1D chains of arbitrary range $\ell$, finite trees, and higher-dimensional lattices under one framework, let $\DD = (V, A)$ be a finite directed acyclic graph (DAG) with vertices ordered topologically as $V = \{1,\dots,L\}$ so that every directed arc $(u \to v) \in A$ satisfies $u < v$. Denote the predecessor set $N^-(v) := \{u \in V : (u \to v) \in A\}$ and successor set $N^+(v) := \{w \in V : (v \to w) \in A\}$. Given a vector of local overlap bounds $\boldsymbol{\varepsilon} = (\varepsilon_v)_{v\in V} \in [0,1)^V$ (with $\varepsilon_v = 0$ whenever $N^-(v) = \emptyset$), we say that a tuple $(\HH, \{E_v\}_{v\in V}, \{Q_v\}_{v\in V})$ is an \emph{admissible $\DD$-martingale system} with parameter $\boldsymbol{\varepsilon}$ if $E_v$ are pairwise orthogonal nonzero projections summing to $I_{\HH}$ and $Q_v$ are orthogonal projections satisfying:
+\begin{equation}\label{eq:dag-axioms}
+Q_v E_w = 0 \;\; (\forall\, w > v), \qquad [Q_v, E_w] = 0 \;\; (\forall\, w \notin \{v\} \cup N^-(v)), \qquad \|(I - Q_v) E_v\| \le \varepsilon_v.
+\end{equation}
+Notice that for the 1D chain of range $\ell \ge 2$, $\DD_{L,\ell}$ has $N^-(n) = \{m \in \NN : \max(1, n-\ell+1) \le m < n\}$, recovering \textbf{(H2)}--\textbf{(H3)} identically (restricted to $(I-G_L)\HH$). We define the \emph{exact variational martingale constant} on $(\DD, \boldsymbol{\varepsilon})$ by
+\begin{equation}\label{eq:Gamma-def}
+\Gamma_{\DD}(\boldsymbol{\varepsilon}) := \inf \left\{ \lambda_{\min}\!\left(\sum_{v \in V} Q_v\right) \right\}, \qquad \lambda_{\min}(A) := \inf\spec(A),
+\end{equation}
+where the infimum runs over all separable Hilbert spaces $\HH$ and all admissible $\DD$-martingale systems with parameter $\boldsymbol{\varepsilon}$. Throughout, sharpness refers to optimality within this abstract operator-filtration class (realized by spatially commuting rank-one projections; physical tensor-product spin-chain saturation is established for $\ell = 2$ in Theorem~\ref{thm:benchmarks}(b), while tensor-product realizability for $\ell \ge 3$ and general periodic graphs remains open, see Section~\ref{sec:discussion}). For the 1D range-$\ell$ chain $\DD_{L,\ell}$ with uniform overlap $\varepsilon_1 = 0$ and $\varepsilon_n = \varepsilon$ ($n \ge 2$), we write $\Gamma_\ell(L;\varepsilon) := \Gamma_{\DD_{L,\ell}}(\boldsymbol{\varepsilon})$ and $\Gamma_\ell(\varepsilon) := \inf_{L \ge 1} \Gamma_\ell(L;\varepsilon)$; because~\eqref{eq:dag-axioms} states the inequality $\|(I-Q_v)E_v\| \le \varepsilon_v$, any non-uniform profile satisfying $\varepsilon_n \le \varepsilon$ is automatically covered by the uniform lower bounds $\Gamma_\ell(L;\varepsilon) \ge \Phi_\ell^\star(\varepsilon)$.
+
+\begin{theorem}[Exact Rank-One Collapse, Monotone Cone Elimination, and Sharp All-$\ell$ Law]\label{thm:collapse}
+Let $\DD = (V,A)$ be any finite DAG with topological order $1,\dots,L$ and parameters $\boldsymbol{\varepsilon} \in [0,1)^V$ ($\varepsilon_v = 0$ if $N^-(v)=\emptyset$).
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{(Exact variational collapse)} The infinite-dimensional operator infimum~\eqref{eq:Gamma-def} equals the finite-dimensional scalar program
+\begin{equation}\label{eq:scalar-collapse}
+\Gamma_{\DD}(\boldsymbol{\varepsilon}) = \min_{\substack{x \in \RR_{\ge 0}^V \\ \|x\|_2 = 1}} \mathcal{F}_{\DD}(x; \boldsymbol{\varepsilon}), \qquad
+\mathcal{F}_{\DD}(x; \boldsymbol{\varepsilon}) := \sum_{v \in V} \left( \sqrt{1 - \varepsilon_v^2}\, x_v - \varepsilon_v \sqrt{\sum_{u \in N^-(v)} x_u^2} \right)_+^2.
+\end{equation}
+Moreover, the minimum is attained by an explicit system of rank-one projections $Q_v = |u_v\rangle\langle u_v|$ on $\CC^L$ with $E_v = |e_v\rangle\langle e_v|$ that simultaneously satisfies the kernel-intersection law $G_v = G_{v-1} \wedge (I - Q_v)$ (with $G_v = \sum_{w>v} E_w$) and spatial commutation $[Q_v, Q_w] = 0$ whenever $(\{v\}\cup N^-(v)) \cap (\{w\}\cup N^-(w)) = \emptyset$.
+\item \emph{(Monotone cone elimination)} Every global minimizer $x^\star$ of~\eqref{eq:scalar-collapse} with $\mathcal{F}_{\DD}(x^\star;\boldsymbol{\varepsilon}) > 0$ lies in the positive cone
+\begin{equation}\label{eq:pos-cone}
+\mathcal{C}_{\DD}(\boldsymbol{\varepsilon}) := \left\{ x \in \RR_{\ge 0}^V : \sqrt{1 - \varepsilon_v^2}\, x_v \ge \varepsilon_v \sqrt{\sum_{u \in N^-(v)} x_u^2} \;\;\forall\, v \in V \right\},
+\end{equation}
+and in all cases (including $\Gamma_{\DD}(\boldsymbol{\varepsilon})=0$) there exists a global minimizer in $\mathcal{C}_{\DD}(\boldsymbol{\varepsilon})$. Consequently, the positive-part nonlinearity $(\cdot)_+$ can be removed identically from~\eqref{eq:scalar-collapse} upon restricting to $\mathcal{C}_{\DD}(\boldsymbol{\varepsilon})$.
+\item \emph{(Sharp all-$\ell \ge 2$ thermodynamic constant)} For every integer $\ell \ge 2$ and every $\varepsilon \in [0,1)$,
+\begin{equation}\label{eq:phi-star-all-ell}
+\Gamma_\ell(\varepsilon) = \Phi_\ell^\star(\varepsilon) := \Big(\sqrt{1 - \varepsilon^2} - \varepsilon\sqrt{\ell - 1}\Big)_+^2.
+\end{equation}
+On the entire subcritical interval $\varepsilon \in (0, 1/\sqrt{\ell})$, $\Phi_\ell^\star(\varepsilon) > \Phi_\ell^{\mathrm{Nac}}(\varepsilon) = (1 - \varepsilon\sqrt{\ell})^2$, with exact critical amplification ratio
+\begin{equation}\label{eq:crit-ratio}
+\lim_{\varepsilon \uparrow 1/\sqrt{\ell}} \frac{\Phi_\ell^\star(\varepsilon)}{\Phi_\ell^{\mathrm{Nac}}(\varepsilon)} = \frac{\ell}{\ell - 1}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:collapse}(c) extends the $\ell = 2$ asymptotic bound of Spitzer--Starr~\cite{SS03} to every non-commutation range $\ell \ge 2$ and establishes its exact optimality among all abstract martingale systems (including those satisfying spatial commutation $[g_n, g_m]=0$ for $|n-m| \ge \ell$). For $\ell = 2$ (and in fact for any finite directed tree $\mathcal{T}$ where $|N^-(v)| \le 1$), Theorem~\ref{thm:collapse}(b) collapses the nonlinear program~\eqref{eq:scalar-collapse} to a \emph{linear} eigenvalue problem for all $\varepsilon \in [0,1)$, yielding an exact finite-size spectral phase diagram.
+
+\begin{theorem}[Exact Finite-Size Gap $\Gamma_2(L;\varepsilon)$, Chebyshev--Robin Quantization, and Edge-Mode Bifurcation]\label{thm:finite-size}
+Let $L \ge 1$, $\varepsilon \in [0,1)$, and $c := \sqrt{1-\varepsilon^2}$. Define the bidiagonal matrix $B_L(\varepsilon) \in \RR^{L\times L}$ by $(B_L x)_1 = x_1$ and $(B_L x)_n = c x_n - \varepsilon x_{n-1}$ ($2 \le n \le L$), and let $J_L(\varepsilon) := B_L(\varepsilon)^\top B_L(\varepsilon)$. For $\varepsilon \in (0,1)$, set $a := \varepsilon c$ and $r := \varepsilon / c$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{(Exact linear collapse on chains and directed trees)} For every $L \ge 1$ and every $\varepsilon \in [0,1)$, $\Gamma_2(L;\varepsilon) = \lambda_{\min}(J_L(\varepsilon))$. When $\varepsilon \in (0,1)$, the positive unit ground eigenvector $v$ of $J_L(\varepsilon)$ is unique and satisfies $B_L(\varepsilon) v > 0$ componentwise (at $\varepsilon = 0$, $J_L(0) = I_L$ and $\Gamma_2(L;0) = 1$). More generally, for any finite directed tree $\mathcal{T}$ (each vertex having $|N^-(v)| \le 1$) and any $\boldsymbol{\varepsilon} \in [0,1)^V$, $\Gamma_{\mathcal{T}}(\boldsymbol{\varepsilon}) = \lambda_{\min}(B_{\mathcal{T}}(\boldsymbol{\varepsilon})^\top B_{\mathcal{T}}(\boldsymbol{\varepsilon}))$.
+\item \emph{(Chebyshev--Robin quantization)} For all $L \ge 2$ and $\varepsilon \in (0,1)$, with $z := (1 - \lambda)/(2a)$, the shifted characteristic matrix $M_L(z,r) := a^{-1}(J_L(\varepsilon) - \lambda I_L)$ (which has diagonal $(2z+r, 2z, \dots, 2z, 2z-r)$ and off-diagonal $-1$) satisfies the exact polynomial identity
+\begin{equation}\label{eq:cheb-robin}
+\det M_L(z, r) = U_L(z) - r^2 U_{L-2}(z),
+\end{equation}
+where $U_k$ denotes the Chebyshev polynomial of the second kind ($U_0(z)=1$, $U_1(z)=2z$, $U_{k+2}(z)=2z U_{k+1}(z)-U_k(z)$). Equivalently, eigenvalues $\lambda = 1 - 2a\cos\theta$ ($\theta \in (0,\pi)$) satisfy $\sin((L+1)\theta) = r^2\sin((L-1)\theta)$, while localized edge eigenvalues $\lambda = 1 - 2a\cosh\kappa$ ($\kappa > 0$) satisfy $\sinh((L+1)\kappa) = r^2\sinh((L-1)\kappa)$.
+\item \emph{(Three-regime spectral phase diagram and exact finite-size bifurcation, $L \ge 2$)}
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item \emph{Subcritical bulk regime ($0 < \varepsilon < 1/\sqrt{2}$, $r < 1$):} All $L$ modes are extended bulk waves (and at finite $L$, bulk-only behavior persists throughout $0 < \varepsilon < \varepsilon_{\mathrm{edge}}(L)$ defined in~\eqref{eq:edge-bif}), and for each fixed $\varepsilon \in (0,1/\sqrt{2})$,
+\begin{equation}\label{eq:subcrit-asymp}
+\Gamma_2(L;\varepsilon) = \Phi_2^\star(\varepsilon) + \frac{\varepsilon\sqrt{1-\varepsilon^2}\,\pi^2}{L^2} + O_\varepsilon(L^{-3}) \qquad (L \to \infty),
+\end{equation}
+where the $O_\varepsilon(L^{-3})$ remainder is non-uniform as $\varepsilon \uparrow 1/\sqrt{2}$ (where $a\pi^2 \to \pi^2/2$ crosses over to the critical coefficient $\pi^2/8$ below).
+\item \emph{Critical point ($\varepsilon = 1/\sqrt{2}$, $r = 1$):} $U_L(z) - U_{L-2}(z) = 2 T_L(z)$ identically, giving the exact closed-form spectrum $\lambda_k = 1 - \cos\!\big(\frac{(2k-1)\pi}{2L}\big)$ ($1 \le k \le L$) and exact gap
+\begin{equation}\label{eq:crit-exact}
+\Gamma_2\!\left(L;\, \frac{1}{\sqrt{2}}\right) = 2\sin^2\!\left(\frac{\pi}{4L}\right) = \frac{\pi^2}{8L^2} + O(L^{-4}).
+\end{equation}
+\item \emph{Finite-size edge-mode bifurcation and supercritical decay:} A unique lower localized edge mode ($\kappa_L(\varepsilon) > 0$, $z_1 = \cosh\kappa_L > 1$; together with a mirror upper edge mode at $z_L = -\cosh\kappa_L$ by the parity $U_k(-z) = (-1)^k U_k(z)$) bifurcates from the bulk band edge $z = 1$ if and only if
+\begin{equation}\label{eq:edge-bif}
+r^2 > \frac{L+1}{L-1} \quad\Longleftrightarrow\quad \varepsilon > \varepsilon_{\mathrm{edge}}(L) := \sqrt{\frac{L+1}{2L}}.
+\end{equation}
+At the exact bifurcation threshold $\varepsilon = \varepsilon_{\mathrm{edge}}(L)$, the gap takes the closed algebraic value
+\begin{equation}\label{eq:edge-bif-val}
+\Gamma_2\!\left(L;\, \sqrt{\frac{L+1}{2L}}\right) = 1 - \frac{\sqrt{L^2 - 1}}{L} = \frac{1}{L\big(L + \sqrt{L^2 - 1}\big)} = \frac{1}{2L^2} + O(L^{-4}).
+\end{equation}
+For fixed $\varepsilon \in (1/\sqrt{2}, 1)$ ($r > 1$), as $L \to \infty$, the localized edge mode decays exponentially with exact prefactor and secular relative remainder:
+\begin{equation}\label{eq:supercrit-asymp}
+\Gamma_2(L;\varepsilon) = \frac{(r^2 - 1)^2}{2 r^2}\, r^{-2L}\big(1 + O(L r^{-2L})\big) = \frac{(2\varepsilon^2 - 1)^2}{2\varepsilon^2(1-\varepsilon^2)}\left(\frac{1-\varepsilon^2}{\varepsilon^2}\right)^L\big(1 + O(L r^{-2L})\big).
+\end{equation}
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+Next, we resolve the martingale threshold and optimal gap constant for general periodic higher-dimensional and non-regular dependency graphs. Let $\DD_\infty$ be a $\ZZ^D$-periodic infinite DAG on $\ZZ^D \times \{1,\dots,m\}$ equipped with an admissible lexicographic total order (so every arc $((k-\delta, j) \to (k,i))$ has $\delta \succ_{\mathrm{lex}} 0$, or $\delta = 0$ with $j < i$) and finite interaction range. Its quotient dependency matrix $B \in \ZZ_{\ge 0}^{m\times m}$ has entry $B_{ij}$ equal to the number of type-$j$ predecessors of any type-$i$ vertex. For each finite box $\Lambda_N = \{1,\dots,N\}^D \times \{1,\dots,m\}$, the induced subgraph $\DD_{\Lambda_N}$ is a genuine finite DAG; let $\boldsymbol{\varepsilon} = (\varepsilon_1,\dots,\varepsilon_m) \in (0,1)^m$ assign overlap bound $\varepsilon_i$ to every non-source vertex $(k,i)$ in $\DD_{\Lambda_N}$ (with $\varepsilon_v = 0$ at boundary sources where $N_{\Lambda_N}^-(v) = \emptyset$, matching the DAG convention~\eqref{eq:dag-axioms}), and define the thermodynamic graph martingale constant $\Gamma_{\DD_\infty}(\boldsymbol{\varepsilon}) := \lim_{N\to\infty} \Gamma_{\DD_{\Lambda_N}}(\boldsymbol{\varepsilon})$.
+
+\begin{theorem}[Convex Sion Minimax Duality and Exact Perron--Frobenius Graph Threshold]\label{thm:sion-pf}
+Let $\DD_\infty$ be an acyclic $\ZZ^D$-periodic DAG with nonzero irreducible quotient dependency matrix $B \in \ZZ_{\ge 0}^{m\times m}$ ($B \neq 0$) and overlap vector $\boldsymbol{\varepsilon} \in (0,1)^m$. Let $\Delta_{m-1} = \{p \in \RR_{\ge 0}^m : \sum_{i=1}^m p_i = 1\}$ and $D_{\boldsymbol{\varepsilon}} := \diag\!\big(\varepsilon_1^2/(1-\varepsilon_1^2),\dots,\varepsilon_m^2/(1-\varepsilon_m^2)\big)$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{(Convexity, strong Sion duality, and thermodynamic Bloch saturation)} The thermodynamic constant $\Gamma_{\DD_\infty}(\boldsymbol{\varepsilon})$ exists and equals the exact convex minimax value
+\begin{equation}\label{eq:sion-duality}
+\begin{aligned}
+\Gamma^\star(B;\boldsymbol{\varepsilon})
+&:= \min_{p \in \Delta_{m-1}} \sum_{i=1}^m \Big( \sqrt{(1-\varepsilon_i^2) p_i} - \varepsilon_i \sqrt{(Bp)_i} \Big)_+^2 \\
+&= \sup_{\alpha \in \RR_{\ge 0}^m} \min_{1 \le i \le m} \left( \frac{\alpha_i}{1+\alpha_i}(1-\varepsilon_i^2) - \sum_{k=1}^m B_{ki} \alpha_k \varepsilon_k^2 \right).
+\end{aligned}
+\end{equation}
+Every finite box satisfies the uniform lower bound $\Gamma_{\DD_{\Lambda_N}}(\boldsymbol{\varepsilon}) \ge \Gamma^\star(B;\boldsymbol{\varepsilon})$. When $\Gamma^\star(B;\boldsymbol{\varepsilon}) > 0$, every primal minimizer $p^\star \in \Delta_{m-1}$ is strictly positive ($p_i^\star > 0$ and $(Bp^\star)_i > 0$ for all $i$) and the thermodynamic limit is saturated by a sine-modulated Bloch test vector on an explicit periodic rank-one projection system with weights $c_{ij}^\star = \sqrt{p_j^\star / (Bp^\star)_i}$; when $\Gamma^\star(B;\boldsymbol{\varepsilon}) = 0$, the limit $0$ is saturated by rescaling the local overlaps to $\tilde{\varepsilon}_i \le \varepsilon_i$ along the Perron--Frobenius eigenvector of $D_{\boldsymbol{\varepsilon}} B$.
+\item \emph{(Necessary and sufficient Perron--Frobenius criterion)}
+\begin{equation}\label{eq:pf-threshold}
+\Gamma^\star(B;\boldsymbol{\varepsilon}) > 0 \quad\Longleftrightarrow\quad \rho(B D_{\boldsymbol{\varepsilon}}) < 1,
+\end{equation}
+where $\rho(\cdot)$ denotes the spectral radius.
+\item \emph{(Closed-form bipartite formula surpassing the naive $1/\sqrt{d_{\max}+1}$ threshold)} For any bipartite periodic dependency matrix $B = \begin{psmallmatrix} 0 & d_A \\ d_B & 0 \end{psmallmatrix}$ ($d_A, d_B \ge 1$) with uniform overlap $\varepsilon \in (0,1)$, the critical threshold is
+\begin{equation}\label{eq:bip-threshold}
+\varepsilon_c(d_A, d_B) = \frac{1}{\sqrt{1 + \sqrt{d_A d_B}}},
+\end{equation}
+which strictly exceeds the naive uniform-degree Nachtergaele threshold $1/\sqrt{1+\max(d_A,d_B)}$ whenever $d_A \neq d_B$. For all $\varepsilon \in [0, \varepsilon_c(d_A,d_B)]$, the exact optimal gap is given in radicals by
+\begin{equation}\label{eq:bip-closed}
+\Gamma_{\mathrm{bip}}^\star(d_A, d_B; \varepsilon) = 1 + \frac{d_A + d_B - 2}{2}\varepsilon^2 - \frac{1}{2}\sqrt{(d_A - d_B)^2\varepsilon^4 + 4\varepsilon^2(1-\varepsilon^2)\big(\sqrt{d_A} + \sqrt{d_B}\big)^2}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:sion-pf} breaks the classical $1/\sqrt{d_{\max}+1}$ barrier on any non-regular or bipartite graph filtration (such as Lieb, honeycomb, or staggered $\ZZ^d$ filtrations). Can one also break the universal $1/\sqrt{\ell}$ barrier on a \emph{uniform one-dimensional chain} by supplying additional operator information? In physical chains with range $\ell \ge 3$, the excitation projection $Q_n = I - g_n$ has distance-resolved operator norms $\sigma_{n,j} := \|Q_n E_{n-j}\| \in [0,1]$ ($1 \le j \le \ell-1$) that typically decay with distance $j$. Our fourth theorem reveals a sharp dichotomy governed by Halmos's two-projection geometry: for $\ell = 2$ no improvement is possible using $\sigma_{n,1}$ alone, whereas for every $\ell \ge 3$ distance-resolved asymmetry breaks the $1/\sqrt{\ell}$ barrier under the profile hypotheses of Theorem~\ref{thm:waterfilling}(c), up to the Halmos ceiling $1/\sqrt{2}$.
+
+\begin{theorem}[Halmos Rigidity Law and Barrier-Breaking Water-Filling Theorem for $\ell \ge 3$]\label{thm:waterfilling}
+Let $(\HH, \{E_n\}_{n=1}^L, \{Q_n\}_{n=1}^L)$ be any admissible range-$\ell$ 1D martingale system ($\ell \ge 2$) with $\varepsilon_n = \|(I-Q_n)E_n\| < 1$ and distance-resolved excitation norms $\sigma_{n,j} := \|Q_n E_{n-j}\|$ for $1 \le j \le \min(\ell-1, n-1)$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{(Halmos rigidity law)} For every $n$, the active window $W_n := E_n \oplus F_n$ with $F_n := \bigoplus_{j=1}^{\min(\ell-1,n-1)} E_{n-j}$ is reducing for $Q_n$, and
+\begin{equation}\label{eq:halmos-rigidity}
+\varepsilon_n \;\le\; \|Q_n F_n\| \;\le\; \sqrt{\sum_{j=1}^{\min(\ell-1,n-1)} \sigma_{n,j}^2}.
+\end{equation}
+In particular, for $\ell = 2$ one always has $\sigma_{n,1} \ge \varepsilon_n$, so adding the bound $\|Q_n E_{n-1}\| \le \sigma_1$ cannot improve $\Phi_2^\star(\varepsilon)$.
+\item \emph{(Sharp water-filling bound for all $\ell \ge 2$)} Suppose $\varepsilon_n \le \varepsilon$ and $\sigma_{n,j} \le \sigma_j$ uniformly in $n$ for a profile $\boldsymbol{\sigma} = (\sigma_1,\dots,\sigma_{\ell-1}) \in [0,1]^{\ell-1}$ obeying the Halmos feasibility condition $\sum_{j=1}^{\ell-1} \sigma_j^2 \ge \varepsilon^2$. Define the water-filling functional
+\begin{equation}\label{eq:waterfilling-psi}
+\Psi_\ell(\varepsilon, \boldsymbol{\sigma}) := \max\left\{ \sum_{j=1}^{\ell-1} c_j \;:\; 0 \le c_j \le \sigma_j, \;\; \sum_{j=1}^{\ell-1} c_j^2 \le \varepsilon^2 \right\},
+\end{equation}
+whose unique maximizer $c^\star = (c_1^\star,\dots,c_{\ell-1}^\star)$ satisfies $\sum_{j=1}^{\ell-1} (c_j^\star)^2 = \varepsilon^2$ and $c_j^\star = \min(\sigma_j, \mu)$ for a water level $\mu > 0$ (which is unique whenever $\varepsilon > 0$ and $\sum_{j=1}^{\ell-1}\sigma_j^2 > \varepsilon^2$, while at the Halmos boundary $\sum_j \sigma_j^2 = \varepsilon^2$ one has $c_j^\star = \sigma_j$ for all $j$). Then
+\begin{equation}\label{eq:waterfilling-gap}
+\lambda_{\min}\!\left(\sum_{n=1}^L Q_n\right) \;\ge\; \Phi_\ell^\star(\varepsilon, \boldsymbol{\sigma}) := \Big( \sqrt{1 - \varepsilon^2} - \Psi_\ell(\varepsilon, \boldsymbol{\sigma}) \Big)_+^2,
+\end{equation}
+and the constant $\Phi_\ell^\star(\varepsilon, \boldsymbol{\sigma})$ is sharp as $L \to \infty$, attained by the spatially commuting ($[Q_n, Q_m] = 0$ for $|n-m| \ge \ell$) rank-one projection system $Q_n = |u_n\rangle\langle u_n|$ with $u_n = e_n$ for $1 \le n < \ell$ and $u_n = \sqrt{1-\varepsilon^2}\,e_n - \sum_{j=1}^{\ell-1} c_j^\star e_{n-j}$ for $n \ge \ell$ (no ancillas required).
+\item \emph{(Surpassing $1/\sqrt{\ell}$ in uniform 1D)} Whenever $\ell \ge 3$ and a profile $\boldsymbol{\sigma}$ satisfies $\min_j \sigma_j < 1/\sqrt{\ell(\ell-1)}$ and the strict Halmos feasibility condition $\sum_{j=1}^{\ell-1} \sigma_j^2 > 1/\ell$, one has $\Psi_\ell(1/\sqrt{\ell}, \boldsymbol{\sigma}) < \sqrt{(\ell-1)/\ell} = \sqrt{1-1/\ell}$. By continuity of $\Psi_\ell(\cdot,\boldsymbol{\sigma})$, the resulting critical threshold $\varepsilon_c(\boldsymbol{\sigma}) := \sup\{\varepsilon \in [0,1) : \sum_j \sigma_j^2 \ge \varepsilon^2 \text{ and } \Psi_\ell(\varepsilon,\boldsymbol{\sigma}) < \sqrt{1-\varepsilon^2}\}$ strictly exceeds $1/\sqrt{\ell}$ (and approaches $1/\sqrt{2}$ as $\max_{j\ge 2}\sigma_j \to 0$ with $\sigma_1 \ge 1/\sqrt{2}$), certifying a strictly positive uniform gap throughout the supercritical interval $1/\sqrt{\ell} \le \varepsilon < \varepsilon_c(\boldsymbol{\sigma})$. (When $\sum_{j=1}^{\ell-1}\sigma_j^2 = 1/\ell$, Halmos rigidity~\eqref{eq:halmos-rigidity} itself caps $\varepsilon \le 1/\sqrt{\ell}$, while $\Phi_\ell^\star(1/\sqrt{\ell},\boldsymbol{\sigma}) > 0$ already holds at the endpoint $\varepsilon = 1/\sqrt{\ell}$.) In particular, for $\ell = 3$ at the supercritical point $\varepsilon = 3/5 > 1/\sqrt{3}$ with $(\sigma_1,\sigma_2) = (3/5, 21/125)$, Theorem~\ref{thm:waterfilling}(b) certifies the exact rational gap $\Phi_3^\star(3/5; 3/5, 21/125) = 49/15625 > 0$, whereas both $\Phi_3^{\mathrm{Nac}}(3/5)$ and $\Phi_3^\star(3/5)$ vanish identically.
+\end{enumerate}
+\end{theorem}
+
+Finally, we connect our abstract variational theory directly to benchmark quantum many-body spin chains and resolve the historical comparison between FNW~\cite{FNW92} and Nachtergaele~\cite{Nac96}.
+
+\begin{theorem}[Universal FNW Dominance and Benchmark Spin Chains]\label{thm:benchmarks}\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{(Universal dominance over FNW and Nachtergaele)} For every $\varepsilon \in (0, 1/\sqrt{2})$,
+\begin{equation}\label{eq:fnw-nac-dom}
+\Phi_2^\star(\varepsilon) = 1 - 2\varepsilon\sqrt{1-\varepsilon^2} \;>\; \max\!\Big( (1 - 2\varepsilon)_+,\; (1 - \sqrt{2}\,\varepsilon)_+^2 \Big).
+\end{equation}
+Thus $\Phi_2^\star(\varepsilon)$ resolves the crossover at $\varepsilon_{\mathrm{cross}} = \sqrt{2} - 1 \approx 0.4142$, below which Nachtergaele's bound~\eqref{eq:nac-bound} falls strictly below FNW ($1-2\varepsilon$), and above which FNW falls below Nachtergaele and vanishes at $\varepsilon = 1/2$.
+\item \emph{(Exact physical saturation by the 1D PVBS spin chain)} For the nearest-neighbor frustration-free Product Vacua with Boundary States (PVBS) Hamiltonian $H_L = \sum_{k=1}^{L-1}(|\phi_{k,k+1}\rangle\langle\phi_{k,k+1}| + |11\rangle\langle 11|_{k,k+1})$ on $(\CC^2)^{\otimes L}$ with parameter $\lambda \in (0,1]$~\cite{BN12,BHNY15}, every $N$-particle sector $V_N$ ($0 \le N \le L$) is unitarily equivalent via the Jordan--Wigner ordering map to free spinless fermions $d\Gamma(h^{(1)})|_{\bigwedge^N \CC^L}$, so the spectral gap of the full Hamiltonian on $(\CC^2)^{\otimes L}$ equals the one-particle gap for every $L \ge 2$. In the one-particle sector, the asymptotic martingale overlap is $\varepsilon(\lambda) = \lambda/\sqrt{1+\lambda^2} \in (0,1/\sqrt{2}]$, and $\Phi_2^\star(\varepsilon(\lambda)) = (1-\lambda)^2/(1+\lambda^2)$ coincides identically with the exact thermodynamic spectral gap of the full Hamiltonian across the entire gapped phase $\lambda \in (0,1)$ and at the gapless critical point $\lambda = 1$.
+\item \emph{(Exact all-$s$ parity-resolved spectrum of the 1D spin-$1$ AKLT chain)} For the spin-$1$ AKLT chain on $(\CC^3)^{\otimes 3s}$ partitioned into three blocks of length $s \ge 1$ with $G_2 = P_{[1,2s]} \otimes I_s$, $g_3 = I_s \otimes P_{[s+1,3s]}$, and $G_3 = P_{[1,3s]}$, set $t := (-1/3)^s$. Although $\dim\ran(G_2) = 4\cdot 3^s$, the operator $G_2 g_3 G_2$ vanishes identically on $\ran(G_2) \ominus (P_{LM} \otimes P_R)$ and reduces to the subspace $P_{LM} \otimes P_R$ (dimension $16$ for $s \ge 2$, and dimension $12$ for $s = 1$). Under $\mathrm{SU}(2)$, this reduced operator decomposes into exact closed-form eigenvalues: $1$ (multiplicity $4$, corresponding to $G_3$), the spin-$2$ quintuplet $\lambda_q(s) = t^2/(1+t)^2$ (multiplicity $5$), the spin-$0$ singlet $\lambda_s(s) = t^2(1+3t)^2/((1+t)^2(1+3t^2)^2)$ (multiplicity $1$ for $s \ge 2$; absent at $s = 1$), and two spin-$1$ triplets (multiplicity $3+3$ for $s \ge 2$; one nontrivial triplet at $s = 1$ with eigenvalue $1/36$) whose eigenvalues are strictly dominated by $\max(\lambda_q(s), \lambda_s(s))$ for every $s \ge 1$. Consequently, the exact two-block overlap $\varepsilon_{\mathrm{AKLT}}^{(2)}(s) := \|g_3 G_2 - G_3\|$ obeys the parity law
+\begin{equation}\label{eq:aklt-parity}
+\varepsilon_{\mathrm{AKLT}}^{(2)}(s) = \begin{cases}
+\dfrac{1}{3^s - 1}, & s \ge 1 \text{ odd}, \\[10pt]
+\dfrac{3^s(3^s + 3)}{(3^s + 1)(3^{2s} + 3)}, & s \ge 2 \text{ even}.
+\end{cases}
+\end{equation}
+In particular, at the minimal block size $s=1$ ($\varepsilon_{\mathrm{AKLT}}^{(2)}(1) = 1/2$), FNW fails completely ($1-2\varepsilon = 0$), Nachtergaele gives $(1-\sqrt{2}/2)^2 \approx 0.0858$, and $\Phi_2^\star(1/2) = 1 - \sqrt{3}/2 \approx 0.1340$ ($+56.2\%$).
+\item \emph{(Immediate quantitative improvement on Warzel--Young $\nu=1/3$)} For the truncated bosonic Haldane pseudopotential of Warzel and Young~\cite[Section~3.1, Theorem~3.1]{WY23}, relabeling $\widetilde{G}_m := G_{m+1}^\infty$, $\widetilde{E}_m := E_m^\infty$, and $\widetilde{g}_m := g_{m+1}^\infty$ ($1 \le m \le N-1$) satisfies every hypothesis~\textbf{(H1)}--\textbf{(H3)} on $\mathcal{C}_{[1,L]}^\infty$ for every finite volume $L = 2N+k \ge 7$ ($N \ge 3$, $k \in \{1,2\}$) with $d_1 = 3$, $\ell = d_2 = 3$, and $\varepsilon^2 = f(|\lambda|^2/2) := \sup_{n \ge 4} f_n(|\lambda|^2/2) < 1/3$ (for $|\lambda| \le 7.4$). Theorem~\ref{thm:collapse}(c) immediately sharpens the finite-volume uniform bound of~\cite[Theorem~3.1]{WY23} from $\frac{2\kappa}{3}(1 - \sqrt{3f(|\lambda|^2/2)})^2$ to $\frac{2\kappa}{3}(\sqrt{1 - f(|\lambda|^2/2)} - \sqrt{2f(|\lambda|^2/2)})^2$ for every $\lambda \neq 0$ with $f(|\lambda|^2/2) < 1/3$, approaching the exact amplification factor $3/2$ as $f \uparrow 1/3$ (and reaching $+49.0\%$ at $|\lambda| = 7.4$ on the exact interval-certified finite-volume overlap supremum $f(|\lambda|^2/2) = \sup_{n\ge 4} f_n(|\lambda|^2/2)$ in Table~\ref{tab:benchmarks}).
+\end{enumerate}
+\end{theorem}
+
+The remainder of the paper proves Theorems~\ref{thm:collapse}--\ref{thm:benchmarks} in Sections~\ref{sec:collapse}--\ref{sec:benchmarks} and summarizes the computational and formal verification artifacts in Section~\ref{sec:verify}.
+
+\section{Exact Rank-One Collapse and Monotone Cone Elimination}\label{sec:collapse}
+
+We begin with the exact two-vector orthogonal projection inequality that forms the geometric engine of our entire analysis.
+
+\begin{lemma}[Exact Two-Vector Orthogonal Projection Inequality]\label{lem:two-vec}
+Let $Q$ be an orthogonal projection on a Hilbert space $\HH$, and let $v, w \in \HH$ be orthogonal vectors ($v \perp w$) such that $\|(I - Q) v\| \le \varepsilon \|v\|$ for some $\varepsilon \in [0, 1)$. Then
+\begin{equation}\label{eq:two-vec-lb}
+\|Q(v + w)\|^2 \;\ge\; \Big(\sqrt{1 - \varepsilon^2}\,\|v\| - \varepsilon\,\|w\|\Big)_+^2.
+\end{equation}
+Moreover, for any orthogonal $v, w \in \HH$ with $\|v\| = x > 0$ and $\|w\| = y > 0$, equality is attained by a rank-one orthogonal projection $Q = |u\rangle\langle u|$ supported in $\operatorname{span}\{v,w\}$ with $\|(I-Q)v\| \le \varepsilon\|v\|$ (and with equality $\|(I-Q)v\| = \varepsilon\|v\|$ whenever $\sqrt{1-\varepsilon^2}\,x \ge \varepsilon y$). When $y = 0$ and $\dim\HH \ge 2$, choosing any unit $u = \sqrt{1-\varepsilon^2}\,\hat{v} + \varepsilon \hat{e}$ with $\hat{e} \perp v$ attains equality with $\|(I-Q)v\| = \varepsilon\|v\|$.
+\end{lemma}
+
+\begin{proof}
+Set $x := \|v\|$ and $y := \|w\|$. If $x = 0$, the right-hand side of~\eqref{eq:two-vec-lb} is $(-\varepsilon y)_+^2 = 0$; if $y = 0$, \eqref{eq:two-vec-lb} is immediate since $\|Q v\|^2 = \|v\|^2 - \|(I-Q)v\|^2 \ge (1-\varepsilon^2)x^2$. Assume $x, y > 0$, and decompose $v = Qv + (I-Q)v$ and $w = Qw + (I-Q)w$. Write
+\[
+\|Qv\| = c x, \qquad \|(I-Q)v\| = s x, \qquad \|Qw\| = u y, \qquad \|(I-Q)w\| = \sqrt{1 - u^2}\, y,
+\]
+where $s \in [0,\varepsilon]$, $c = \sqrt{1-s^2} \ge \sqrt{1-\varepsilon^2}$, and $u \in [0,1]$. Because $v \perp w$, orthogonality of $\ran(Q)$ and $\ker(Q)$ gives
+\[
+0 = \langle v, w \rangle = \langle Qv, Qw \rangle + \langle (I-Q)v, (I-Q)w \rangle.
+\]
+Hence $|\langle Qv, Qw \rangle| = |\langle (I-Q)v, (I-Q)w \rangle|$, and Cauchy--Schwarz simultaneously yields
+\[
+-\operatorname{Re}\langle Qv, Qw \rangle \le \min\!\big(\|Qv\|\|Qw\|,\; \|(I-Q)v\|\|(I-Q)w\|\big) = x y \min\!\big(c u,\; s\sqrt{1 - u^2}\big).
+\]
+Consequently, $\|Q(v+w)\|^2 = \|Qv\|^2 + \|Qw\|^2 + 2\operatorname{Re}\langle Qv, Qw \rangle \ge f(u)$, where
+\[
+f(u) := c^2 x^2 + u^2 y^2 - 2 x y \min\!\big(c u,\; s\sqrt{1 - u^2}\big), \qquad u \in [0,1].
+\]
+Since $c^2 + s^2 = 1$, the crossover condition $c u \le s\sqrt{1-u^2}$ holds if and only if $c^2 u^2 \le s^2(1-u^2)$, equivalently $(c^2+s^2)u^2 \le s^2$, i.e., $u \le s$. We analyze $f$ on the two subintervals:
+\begin{itemize}[leftmargin=1.8em]
+\item For $u \in [0, s]$, $f(u) = c^2 x^2 + u^2 y^2 - 2 c u x y = (c x - u y)^2$. If $s y \ge c x$, then $u_\star := c x / y \in [0, s]$ gives $f(u_\star) = 0 = (c x - s y)_+^2$. If $s y < c x$, then $c x - u y > 0$ on $[0,s]$, so $f$ is strictly decreasing on $[0,s]$ and achieves its minimum at $u = s$ with value $(c x - s y)^2$.
+\item For $u \in (s, 1)$, $f(u) = c^2 x^2 + u^2 y^2 - 2 s x y \sqrt{1-u^2}$, whose derivative is
+\[
+f'(u) = 2 u y^2 + \frac{2 s x y u}{\sqrt{1 - u^2}} > 0.
+\]
+Thus, since $f$ is continuous on $[s, 1]$ (including at the endpoint $u = 1$), $f$ is strictly increasing on $[s, 1]$, so its global minimum on $[0,1]$ lies in $[0, s]$ and equals $(c x - s y)_+^2$.
+\end{itemize}
+Finally, $s \mapsto \sqrt{1-s^2}\,x - s y$ is strictly decreasing on $[0,1]$, so $(c x - s y)_+^2 \ge (\sqrt{1-\varepsilon^2}\,x - \varepsilon y)_+^2$ for all $s \in [0,\varepsilon]$.
+
+For sharpness, let $\hat{v} = v/x$ and $\hat{w} = w/y$. If $\sqrt{1-\varepsilon^2}\,x \ge \varepsilon y$, set $u = \sqrt{1-\varepsilon^2}\,\hat{v} - \varepsilon\hat{w}$; then $\|u\| = 1$, $\|(I-|u\rangle\langle u|)v\| = \varepsilon x$, and $|\langle u, v+w\rangle|^2 = (\sqrt{1-\varepsilon^2}\,x - \varepsilon y)^2$. If $\sqrt{1-\varepsilon^2}\,x < \varepsilon y$, set $s_0 := x/\sqrt{x^2+y^2} \in (0,\varepsilon)$ and $u' = (y\hat{v} - x\hat{w})/\sqrt{x^2+y^2}$, which satisfies $\langle u', v+w\rangle = 0$ and $\|(I - |u'\rangle\langle u'|)v\| = s_0 x < \varepsilon x$.
+\end{proof}
+
+\begin{lemma}[Exact Convex Young Linearization of $(a-b)_+^2$]\label{lem:young}
+For all real numbers $a, b \ge 0$,
+\begin{equation}\label{eq:young-sup}
+(a - b)_+^2 = \sup_{\alpha \ge 0} \left( \frac{\alpha}{1+\alpha} a^2 - \alpha b^2 \right),
+\end{equation}
+where for $a > b > 0$ the unique maximizer is $\alpha^\star = (a - b)/b > 0$, for $a \le b$ the supremum is attained at $\alpha^\star = 0$, and for $a > 0 = b$ the supremum is $a^2$ as $\alpha \to \infty$.
+\end{lemma}
+
+\begin{proof}
+Direct expansion gives, for every $\alpha \ge 0$,
+\[
+(a - b)^2 - \left(\frac{\alpha}{1+\alpha} a^2 - \alpha b^2\right)
+= \frac{1}{1+\alpha} a^2 - 2 a b + (1+\alpha) b^2
+= \left( \frac{a}{\sqrt{1+\alpha}} - \sqrt{1+\alpha}\, b \right)^2 \ge 0.
+\]
+When $a \le b$, we have $\frac{\alpha}{1+\alpha} a^2 - \alpha b^2 \le \alpha\big(\frac{1}{1+\alpha} - 1\big) b^2 = -\frac{\alpha^2}{1+\alpha} b^2 \le 0 = (a-b)_+^2$ for all $\alpha \ge 0$, with equality at $\alpha = 0$. When $a > b > 0$, the squared residual vanishes uniquely at $1+\alpha^\star = a/b$, i.e., $\alpha^\star = (a-b)/b$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:collapse}]
+\textbf{Part (b) (established first from the scalar functional $\mathcal{F}_{\DD}$).} Let $x \in \RR_{\ge 0}^V \setminus \{0\}$ be arbitrary, and consider the Rayleigh quotient $R(x) := \mathcal{F}_{\DD}(x;\boldsymbol{\varepsilon}) / \|x\|_2^2$. Perform a single topological sweep through $v = 1, 2, \dots, L$: whenever $\sqrt{1-\varepsilon_v^2}\, x_v < \varepsilon_v (\sum_{u \in N^-(v)} x_u^2)^{1/2}$, replace $x_v$ by the strictly larger value
+\[
+\tilde{x}_v := \frac{\varepsilon_v}{\sqrt{1-\varepsilon_v^2}} \sqrt{\sum_{u \in N^-(v)} x_u^2} > x_v,
+\]
+leaving all other coordinates unchanged. At step $v$, the $v$-th summand of $\mathcal{F}_{\DD}$ remains $0$; every earlier summand $w < v$ is untouched because $v \notin N^-(w)$; and for every later vertex $w > v$ with $v \in N^-(w)$, the subtracted term $\varepsilon_w (\sum_{u \in N^-(w)} x_u^2)^{1/2}$ strictly increases, so the $w$-th summand $(\cdot)_+^2$ does not increase. Meanwhile, $\|\tilde{x}\|_2^2 = \|x\|_2^2 + (\tilde{x}_v^2 - x_v^2) > \|x\|_2^2$. Consequently, $R(\tilde{x}) \le R(x)$, with strict inequality whenever $\mathcal{F}_{\DD}(x;\boldsymbol{\varepsilon}) > 0$. Because updating $v$ never modifies any predecessor $u < v$, the cone inequality $\sqrt{1-\varepsilon_w^2}\,x_w \ge \varepsilon_w (\sum_{u \in N^-(w)} x_u^2)^{1/2}$ established at step $w$ is preserved for all subsequent steps $v > w$. After one sweep, the normalized output $\tilde{x}/\|\tilde{x}\|_2$ belongs to $\mathcal{C}_{\DD}(\boldsymbol{\varepsilon})$ with $R(\tilde{x}/\|\tilde{x}\|_2) \le R(x)$, and no strict update can occur at a global minimizer with $\mathcal{F}_{\DD}(x^\star;\boldsymbol{\varepsilon}) > 0$.
+
+\textbf{Part (a).} Let $(\HH, \{E_v\}, \{Q_v\})$ be any admissible $\DD$-martingale system with parameter $\boldsymbol{\varepsilon}$, and let $\psi \in \HH$ be a unit vector. Decompose $\psi = \sum_{v \in V} v_v$ with $v_v := E_v \psi$ mutually orthogonal and $x_v := \|v_v\| \ge 0$ satisfying $\sum_{v \in V} x_v^2 = 1$. Fix $v \in V$. By~\eqref{eq:dag-axioms}, $Q_v v_w = 0$ for $w > v$, while $Q_v$ commutes with $E_w$ for every $w < v$ with $w \notin N^-(v)$. Therefore the subspaces $E_w$ ($w < v$, $w \notin N^-(v)$) and $E_v \oplus \bigoplus_{u \in N^-(v)} E_u$ are mutually orthogonal and invariant under $Q_v$, giving
+\[
+\|Q_v \psi\|^2 = \sum_{\substack{w < v \\ w \notin N^-(v)}} \|Q_v v_w\|^2 + \Big\| Q_v\Big(v_v + \sum_{u \in N^-(v)} v_u\Big) \Big\|^2
+\ge \Big\| Q_v\big(v_v + w_v\big) \Big\|^2,
+\]
+where $w_v := \sum_{u \in N^-(v)} v_u$ is orthogonal to $v_v$ and has norm $\|w_v\| = (\sum_{u \in N^-(v)} x_u^2)^{1/2}$. Applying Lemma~\ref{lem:two-vec} to $(Q_v, v_v, w_v)$ and summing over $v \in V$ gives $\langle \psi, \sum_{v \in V} Q_v \psi \rangle \ge \mathcal{F}_{\DD}(x; \boldsymbol{\varepsilon})$, hence $\Gamma_{\DD}(\boldsymbol{\varepsilon}) \ge \min_{\|x\|_2=1, x\ge 0} \mathcal{F}_{\DD}(x;\boldsymbol{\varepsilon})$.
+
+For the converse inequality, by Part~(b) choose a global minimizer $x^\star \in \mathcal{C}_{\DD}(\boldsymbol{\varepsilon})$ with $\|x^\star\|_2 = 1$, so $\sqrt{1-\varepsilon_v^2}\,x_v^\star \ge \varepsilon_v y_v^\star$ for every $v \in V$, where $y_v^\star := (\sum_{u \in N^-(v)} (x_u^\star)^2)^{1/2}$. On $\HH = \CC^L$ with orthonormal basis $\{e_1,\dots,e_L\}$ and $E_v = |e_v\rangle\langle e_v|$, define for each $v \in V$ a unit vector $u_v \in \operatorname{span}\{e_w : w \in \{v\} \cup N^-(v)\}$: if $N^-(v) = \emptyset$, set $u_v = e_v$; if $N^-(v) \neq \emptyset$ and $y_v^\star > 0$, set
+\begin{equation}\label{eq:rank1-sat}
+u_v := \sqrt{1 - \varepsilon_v^2}\, e_v - \frac{\varepsilon_v}{y_v^\star} \sum_{u \in N^-(v)} x_u^\star\, e_u;
+\end{equation}
+if $N^-(v) \neq \emptyset$ and $y_v^\star = 0$, pick any unit weights $c_{vu}$ ($\sum_{u \in N^-(v)} c_{vu}^2 = 1$) and set $u_v := \sqrt{1-\varepsilon_v^2}\, e_v - \varepsilon_v \sum_{u \in N^-(v)} c_{vu} e_u$. Let $Q_v := |u_v\rangle\langle u_v|$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item $\|u_v\|^2 = (1-\varepsilon_v^2) + \varepsilon_v^2 = 1$, so $Q_v$ is an orthogonal projection.
+\item For $w > v$, $\langle u_v, e_w\rangle = 0$, so $Q_v E_w = 0$. For $w \notin \{v\} \cup N^-(v)$, $\langle u_v, e_w\rangle = 0$, so $Q_v E_w = E_w Q_v = 0$.
+\item $E_v (I - Q_v) E_v = (1 - |\langle u_v, e_v\rangle|^2) E_v = \varepsilon_v^2 E_v$, so $\|(I - Q_v) E_v\| = \varepsilon_v$.
+\item Since $\sqrt{1-\varepsilon_v^2} > 0$, a vector $\phi = \sum_{w \ge v} \phi_w e_w \in \ran(G_{v-1})$ satisfies $Q_v \phi = 0$ if and only if $\sqrt{1-\varepsilon_v^2}\,\phi_v = 0$, i.e., $\phi \in \ran(G_v)$; hence $G_v = G_{v-1} \wedge (I - Q_v)$.
+\item If $(\{v\}\cup N^-(v)) \cap (\{w\}\cup N^-(w)) = \emptyset$, then $\langle u_v, u_w\rangle = 0$, so $Q_v Q_w = Q_w Q_v = 0$.
+\end{enumerate}
+Evaluating $\sum_{v \in V} Q_v$ on the unit vector $\psi^\star := \sum_{v \in V} x_v^\star e_v$ yields
+\[
+\left\langle \psi^\star, \sum_{v\in V} Q_v \psi^\star \right\rangle = \sum_{v\in V} |\langle u_v, \psi^\star\rangle|^2 = \sum_{v\in V} \Big(\sqrt{1-\varepsilon_v^2}\,x_v^\star - \varepsilon_v y_v^\star\Big)^2 = \mathcal{F}_{\DD}(x^\star; \boldsymbol{\varepsilon}),
+\]
+which proves~\eqref{eq:scalar-collapse} and simultaneous attainment of all structural axioms.
+
+\textbf{Part (c).} On the 1D chain $\DD_{L,\ell}$ with $\varepsilon_1 = 0$ and $\varepsilon_n = \varepsilon$ ($n \ge 2$), apply Lemma~\ref{lem:young} at every $n \ge 2$ with a uniform dual parameter $\alpha \ge 0$ (using $x_1^2 \ge \frac{\alpha}{1+\alpha}(1-\varepsilon^2) x_1^2$ at $n=1$):
+\begin{align*}
+\mathcal{F}_{\DD_{L,\ell}}(x;\varepsilon)
+&\ge \sum_{n=1}^L \frac{\alpha}{1+\alpha}(1-\varepsilon^2) x_n^2 - \sum_{n=2}^L \alpha \varepsilon^2 \sum_{j=1}^{\min(\ell-1,n-1)} x_{n-j}^2 \\
+&\ge \left(\frac{\alpha}{1+\alpha}(1-\varepsilon^2) - \alpha(\ell-1)\varepsilon^2\right) \sum_{n=1}^L x_n^2.
+\end{align*}
+Each index $m \in \{1,\dots,L\}$ appears as a predecessor of at most $\ell-1$ indices $n > m$. Maximizing over $\alpha \ge 0$ by Lemma~\ref{lem:young} (with $a = \sqrt{1-\varepsilon^2}$ and $b = \varepsilon\sqrt{\ell-1}$) yields $\Gamma_\ell(L;\varepsilon) \ge \Phi_\ell^\star(\varepsilon)$ for every $L \ge 1$.
+
+For sharpness as $L \to \infty$, take the normalized sinusoidal test vector $x_n = \sqrt{\frac{2}{L+1}}\sin\!\big(\frac{\pi n}{L+1}\big)$ ($1 \le n \le L$). For each $n \ge \ell$ and $1 \le j \le \ell-1$, $|\sin(\frac{\pi(n-j)}{L+1}) - \sin(\frac{\pi n}{L+1})| \le \frac{\pi j}{L+1}$, so by Minkowski's inequality and $\sum_{j=1}^{\ell-1} j^2 < \ell^3/3$,
+\[
+\left| \sqrt{\sum_{j=1}^{\ell-1} x_{n-j}^2} - \sqrt{\ell-1}\, x_n \right|
+\le \sqrt{\frac{2}{L+1}}\,\frac{\pi}{L+1}\sqrt{\sum_{j=1}^{\ell-1} j^2}
+\le \frac{\pi \ell^{3/2}}{(L+1)^{3/2}}.
+\]
+Summing over $n = \ell,\dots,L$ and noting that the boundary terms $1 \le n \le \ell-1$ contribute $O(\ell^3/L^3)$, we obtain $\mathcal{F}_{\DD_{L,\ell}}(x;\varepsilon) \le \Phi_\ell^\star(\varepsilon) + O(\ell^{3/2}/L)$, proving $\lim_{L\to\infty}\Gamma_\ell(L;\varepsilon) = \Phi_\ell^\star(\varepsilon)$.
+
+Finally, for $0 < \varepsilon < 1/\sqrt{\ell}$, we have $\sqrt{1-\varepsilon^2} > \sqrt{(\ell-1)/\ell}$, whence
+\[
+1 - \sqrt{1-\varepsilon^2} = \frac{\varepsilon^2}{1 + \sqrt{1-\varepsilon^2}} < \frac{\varepsilon/\sqrt{\ell}}{1 + \sqrt{(\ell-1)/\ell}} = \frac{\varepsilon}{\sqrt{\ell} + \sqrt{\ell-1}} = \varepsilon\big(\sqrt{\ell} - \sqrt{\ell-1}\big).
+\]
+Rearranging gives $\sqrt{1-\varepsilon^2} - \varepsilon\sqrt{\ell-1} > 1 - \varepsilon\sqrt{\ell} > 0$, proving $\Phi_\ell^\star(\varepsilon) > \Phi_\ell^{\mathrm{Nac}}(\varepsilon)$. Differentiating at $\varepsilon_c = 1/\sqrt{\ell}$ yields
+\[
+\left.\frac{\mathrm{d}}{\mathrm{d}\varepsilon}\big(\sqrt{1-\varepsilon^2} - \varepsilon\sqrt{\ell-1}\big)\right|_{\varepsilon = 1/\sqrt{\ell}} = -\frac{1/\sqrt{\ell}}{\sqrt{(\ell-1)/\ell}} - \sqrt{\ell-1} = -\frac{\ell}{\sqrt{\ell-1}},
+\]
+whereas $\frac{\mathrm{d}}{\mathrm{d}\varepsilon}(1 - \varepsilon\sqrt{\ell}) = -\sqrt{\ell}$. Squaring the ratio gives $\lim_{\varepsilon\uparrow 1/\sqrt{\ell}} \Phi_\ell^\star(\varepsilon)/\Phi_\ell^{\mathrm{Nac}}(\varepsilon) = \frac{\ell}{\ell-1}$.
+\end{proof}
+
+\section{Finite-Size Spectrum, Chebyshev--Robin Quantization, and Edge-Mode Bifurcation}\label{sec:finite-size}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite-size}]
+\textbf{Part (a).} We prove the general directed-tree statement first, of which the 1D chain $\ell=2$ is the linear special case. Let $\mathcal{T} = (V,A)$ be a finite directed tree (topologically ordered $1,\dots,L$) in which every vertex $v$ has at most one predecessor; denote this unique predecessor by $\pi(v)$ when $N^-(v) \neq \emptyset$, and call $v$ a root if $N^-(v) = \emptyset$ (where $\varepsilon_v = 0$). Define the lower-triangular matrix $B_{\mathcal{T}} \in \RR^{L\times L}$ by $(B_{\mathcal{T}} x)_v = x_v$ for roots and $(B_{\mathcal{T}} x)_v = c_v x_v - \varepsilon_v x_{\pi(v)}$ for non-roots, where $c_v = \sqrt{1-\varepsilon_v^2} > 0$. Since each non-root has a single predecessor, $\mathcal{F}_{\mathcal{T}}(x;\boldsymbol{\varepsilon}) = \|(B_{\mathcal{T}} x)_+\|_2^2$. By Theorem~\ref{thm:collapse}(a)--(b), there exists a minimizer $x^\star \in \mathcal{C}_{\mathcal{T}}(\boldsymbol{\varepsilon})$ with $\|x^\star\|_2 = 1$, so
+\[
+\Gamma_{\mathcal{T}}(\boldsymbol{\varepsilon}) = \min_{\substack{x \ge 0,\; \|x\|_2=1 \\ B_{\mathcal{T}} x \ge 0}} \|B_{\mathcal{T}} x\|_2^2 \ge \lambda_{\min}(B_{\mathcal{T}}^\top B_{\mathcal{T}}).
+\]
+For the reverse inequality, write $T := B_{\mathcal{T}}^\top B_{\mathcal{T}}$. Since $B_{\mathcal{T}}$ is lower triangular with strictly positive diagonal $c_v > 0$, $T$ is symmetric positive definite. Moreover, every off-diagonal entry of $T$ is non-positive: for $u \neq w$, $(B_{\mathcal{T}}^\top B_{\mathcal{T}})_{uw} = \sum_{v \in V} (B_{\mathcal{T}})_{vu}(B_{\mathcal{T}})_{vw}$ can be nonzero only when one of $u,w$ is the parent of the other, giving $-c_v \varepsilon_v \le 0$. Thus $\mu I - T$ is entrywise non-negative for $\mu > \max_v T_{vv}$. By Perron--Frobenius (applied to each connected component), $T$ has an entrywise non-negative unit eigenvector $v \ge 0$ with $T v = \lambda v$, where $\lambda = \lambda_{\min}(T) > 0$ (and $v > 0$ strictly when $\mathcal{T}$ is connected with $\varepsilon_v > 0$ on non-roots). Let $w := B_{\mathcal{T}} v$. Then $B_{\mathcal{T}}^\top w = T v = \lambda v \ge 0$, which reads componentwise
+\begin{equation}\label{eq:tree-back-ind}
+c_u w_u - \sum_{s \in N^+(u)} \varepsilon_s w_s = \lambda v_u \ge 0 \qquad (c_u = 1 \text{ at roots}).
+\end{equation}
+We show $w_u \ge 0$ for all $u$ (and $w_u > 0$ when $v > 0$) by reverse topological induction from $u = L$ down to $u = 1$. Every child $s \in N^+(u)$ satisfies $s > u$; thus if $u$ is a leaf ($N^+(u) = \emptyset$), \eqref{eq:tree-back-ind} gives $c_u w_u = \lambda v_u \ge 0$, hence $w_u \ge 0$. Inductively, if $w_s \ge 0$ for all $s \in N^+(u)$, then $c_u w_u = \lambda v_u + \sum_{s \in N^+(u)} \varepsilon_s w_s \ge 0$, so $w_u \ge 0$ (and $> 0$ when $v_u > 0$). Hence $v \in \mathcal{C}_{\mathcal{T}}(\boldsymbol{\varepsilon})$ and $\mathcal{F}_{\mathcal{T}}(v;\boldsymbol{\varepsilon}) = \|B_{\mathcal{T}} v\|_2^2 = \lambda_{\min}(T)$, proving $\Gamma_{\mathcal{T}}(\boldsymbol{\varepsilon}) = \lambda_{\min}(T)$.
+
+\textbf{Part (b).} For the 1D chain $J_L(\varepsilon) = B_L(\varepsilon)^\top B_L(\varepsilon)$, direct multiplication yields the tridiagonal Jacobi matrix
+\begin{equation}\label{eq:JL-explicit}
+J_L(\varepsilon) = \begin{pmatrix}
+1+\varepsilon^2 & -a & 0 & \cdots & 0 \\
+-a & 1 & -a & \cdots & 0 \\
+0 & -a & 1 & \ddots & \vdots \\
+\vdots & \vdots & \ddots & 1 & -a \\
+0 & 0 & \cdots & -a & 1-\varepsilon^2
+\end{pmatrix}, \qquad a = \varepsilon\sqrt{1-\varepsilon^2}, \;\; r = \frac{\varepsilon}{\sqrt{1-\varepsilon^2}}.
+\end{equation}
+Setting $z := (1-\lambda)/(2a)$ and dividing $J_L(\varepsilon) - \lambda I_L$ by $a$ produces the normalized tridiagonal matrix $M_L(z,r)$ with off-diagonal entries $-1$ and diagonal entries $(2z + r,\; 2z,\; \dots,\; 2z,\; 2z - r)$ (since $\varepsilon^2/a = r$). Let $d_k(z,r)$ denote the leading $k\times k$ principal minor of $M_L(z,r)$ for $0 \le k \le L-1$ ($d_0 = 1$, $d_1 = 2z + r$, and $d_{k+2} = 2z d_{k+1} - d_k$). By induction on $k \ge 0$,
+\begin{equation}\label{eq:minor-decomp}
+d_{k+1}(z,r) = U_{k+1}(z) + r U_k(z).
+\end{equation}
+Indeed, for $k=0$, $d_1 = 2z + r = U_1(z) + r U_0(z)$; for $k=1$, $d_2 = 2z(2z+r) - 1 = (4z^2-1) + r(2z) = U_2(z) + r U_1(z)$; and the three-term recurrence $2z(\cdot) - (\cdot)$ preserves this linear combination. Expanding $\det M_L(z,r)$ along its last row gives, for all $L \ge 2$,
+\begin{align*}
+\det M_L(z,r) &= (2z - r)\, d_{L-1}(z,r) - d_{L-2}(z,r) \\
+&= (2z - r)\big(U_{L-1}(z) + r U_{L-2}(z)\big) - \big(U_{L-2}(z) + r U_{L-3}(z)\big) \\
+&= \big(2z U_{L-1}(z) - U_{L-2}(z)\big) - r^2 U_{L-2}(z) + r\big(2z U_{L-2}(z) - U_{L-3}(z) - U_{L-1}(z)\big) \\
+&= U_L(z) - r^2 U_{L-2}(z),
+\end{align*}
+with $U_{-1} := 0$ for $L=2$ (verified directly: $(2z-r)(2z+r) - 1 = (4z^2-1) - r^2 = U_2(z) - r^2 U_0(z)$). Notice that the term linear in $r$ cancels identically. (Tridiagonal Toeplitz determinants with perturbed corner entries have classical Chebyshev representations~\cite{KST99,Yueh05,NPR13}; the essential feature here is the conjugate Robin boundary pair $(+r, -r)$ arising from the exact nonlinear-to-linear collapse of $J_L(\varepsilon) = B_L(\varepsilon)^\top B_L(\varepsilon)$.) Substituting $z = \cos\theta$ ($\theta \in (0,\pi)$) uses $U_k(\cos\theta) = \sin((k+1)\theta)/\sin\theta$ to give $\sin((L+1)\theta) = r^2\sin((L-1)\theta)$, while $z = \cosh\kappa$ ($\kappa > 0$) uses $U_k(\cosh\kappa) = \sinh((k+1)\kappa)/\sinh\kappa$ to give $\sinh((L+1)\kappa) = r^2\sinh((L-1)\kappa)$.
+
+\textbf{Part (c).} Define $P_L(z;r) := U_L(z) - r^2 U_{L-2}(z)$. Because $J_L(\varepsilon)$ is symmetric positive definite with irreducible negative off-diagonals, its eigenvalues $0 < \lambda_1 < \dots < \lambda_L$ are simple and correspond to $L$ simple real roots $z_1 > z_2 > \dots > z_L$ of $P_L(z;r) = 0$, with $\Gamma_2(L;\varepsilon) = \lambda_1 = 1 - 2a z_1$.
+
+\emph{(ii) Critical point ($r=1$).} The Chebyshev identity $U_L(z) - U_{L-2}(z) = 2 T_L(z)$ yields $P_L(z;1) = 2 T_L(z)$, whose $L$ roots are $z_k = \cos\!\big(\frac{(2k-1)\pi}{2L}\big)$ ($1 \le k \le L$). At $r = 1$, $2a = 1$, so $\lambda_1 = 1 - \cos(\pi/(2L)) = 2\sin^2(\pi/(4L)) = \pi^2/(8L^2) + O(L^{-4})$.
+
+\emph{(i) Subcritical regime ($0 < r < 1$).} Since $U_k(1) = k+1$, we have $P_L(1;r) = (L+1) - r^2(L-1) > 0$. Moreover, for $z = \cosh\kappa > 1$, the function $g_L(\kappa) := \frac{\sinh((L+1)\kappa)}{\sinh((L-1)\kappa)}$ satisfies
+\[
+\frac{\mathrm{d}}{\mathrm{d}\kappa} \ln g_L(\kappa) = (L+1)\coth((L+1)\kappa) - (L-1)\coth((L-1)\kappa) > 0,
+\]
+because $t \mapsto t\coth t$ has strictly positive derivative $(\sinh(2t) - 2t)/(2\sinh^2 t) > 0$ on $(0,\infty)$. Hence $g_L(\kappa) > g_L(0^+) = \frac{L+1}{L-1} > 1 > r^2$ for all $\kappa > 0$, so $P_L$ has no root in $[1,\infty)$ and all $L$ roots lie in $(-1,1)$. Writing $z_1 = \cos\theta_1$, we have $\sin((L+1)\theta_1) = r^2\sin((L-1)\theta_1)$. At $\theta = \pi/(L+1)$, the LHS vanishes while the RHS is $r^2\sin(\frac{L-1}{L+1}\pi) > 0$; hence $\theta_1 \in (0, \pi/(L+1))$. Rewriting $\sin((L+1)\theta_1) = r^2\sin((L-1)\theta_1)$ as
+\[
+\tan(L\theta_1) = -\frac{1+r^2}{1-r^2}\tan\theta_1,
+\]
+we obtain $L\theta_1 = \pi - \frac{1+r^2}{1-r^2}\frac{\pi}{L} + O(L^{-2})$, hence $\theta_1 = \frac{\pi}{L} + O(L^{-2})$ and
+\[
+\Gamma_2(L;\varepsilon) = 1 - 2a\cos\theta_1 = (1 - 2a) + a\theta_1^2 + O(\theta_1^4) = \Phi_2^\star(\varepsilon) + \frac{\varepsilon\sqrt{1-\varepsilon^2}\,\pi^2}{L^2} + O(L^{-3}).
+\]
+
+\emph{(iii) Finite-size edge-mode bifurcation and supercritical decay.} By strict monotonicity of $g_L(\kappa)$ from $(L+1)/(L-1)$ to $+\infty$ on $(0,\infty)$, the equation $g_L(\kappa) = r^2$ has a (unique) root $\kappa_L > 0$ if and only if $r^2 > (L+1)/(L-1)$, which is equivalent to $\varepsilon^2 > (L+1)/(2L) = \varepsilon_{\mathrm{edge}}(L)^2$. At $r^2 = (L+1)/(L-1)$, $z_1 = 1$ is the largest root (since $g_L(\kappa) > r^2$ for all $\kappa > 0$ and $P_L(1;r) = 0$), giving
+\[
+\Gamma_2(L;\varepsilon_{\mathrm{edge}}(L)) = 1 - 2a = 1 - 2\sqrt{\frac{L+1}{2L}\cdot\frac{L-1}{2L}} = 1 - \frac{\sqrt{L^2-1}}{L} = \frac{1}{L(L+\sqrt{L^2-1})}.
+\]
+Finally, fix $r > 1$ and let $L \to \infty$. Since $g_L(\ln r) = r^2 \frac{1 - r^{-2(L+1)}}{1 - r^{-2(L-1)}} > r^2$, while testing $\delta = r^2 r^{-2L}$ gives $g_L(\ln r - \delta) = r^2\big(1 - (r^2 + r^{-2})r^{-2L} + o(r^{-2L})\big) < r^2$ for all sufficiently large $L$, strict monotonicity of $g_L$ brackets the unique root as $\kappa_L = \ln r - \delta_L$ with $0 < \delta_L < r^2 r^{-2L}$, hence $L\delta_L \to 0$. Expanding $g_L(\ln r - \delta_L) = r^2$ and retaining the secular factor $e^{2(L\pm 1)\delta_L} = 1 + 2(L\pm 1)\delta_L + O(L^2 \delta_L^2)$:
+\[
+e^{-2\delta_L} \frac{1 - r^{-2(L+1)} e^{2(L+1)\delta_L}}{1 - r^{-2(L-1)} e^{2(L-1)\delta_L}} = 1
+\;\Longrightarrow\;
+2\delta_L = \frac{r^4 - 1}{r^2}\, r^{-2L}\big(1 + O(L r^{-2L})\big).
+\]
+Using $2a = 2r/(r^2+1)$, $\cosh(\ln r) = (r^2+1)/(2r)$ (so $1 - 2a\cosh(\ln r) = 0$), and $\sinh(\ln r) = (r^2-1)/(2r)$, Taylor expansion at $\ln r$ yields
+\begin{align*}
+\Gamma_2(L;\varepsilon)
+&= 1 - 2a\cosh(\ln r - \delta_L) = 2a\sinh(\ln r)\,\delta_L + O(\delta_L^2) \\
+&= \frac{r^2 - 1}{r^2 + 1} \cdot \frac{r^4 - 1}{2 r^2} r^{-2L}\big(1 + O(L r^{-2L})\big)
+= \frac{(r^2 - 1)^2}{2 r^2} r^{-2L}\big(1 + O(L r^{-2L})\big),
+\end{align*}
+using $(r^4-1)/(r^2+1) = r^2 - 1$ (with the leading relative correction $+L\frac{r^4-1}{r^2}r^{-2L}$ coming from the secular term $e^{2(L-1)\delta_L}$). Substituting $r^2 = \varepsilon^2/(1-\varepsilon^2)$ produces~\eqref{eq:supercrit-asymp}.
+\end{proof}
+
+\section{Convex Sion Duality and Perron--Frobenius Graph Thresholds}\label{sec:sion-pf}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sion-pf}]
+\textbf{Part (a).} Define the primal objective on the compact simplex $\Delta_{m-1}$ by
+\[
+\mathcal{E}_B(p; \boldsymbol{\varepsilon}) := \sum_{i=1}^m \Big( \sqrt{(1-\varepsilon_i^2) p_i} - \varepsilon_i \sqrt{(Bp)_i} \Big)_+^2.
+\]
+By Lemma~\ref{lem:young}, for every $p \in \Delta_{m-1}$,
+\begin{equation}\label{eq:Lagrangian}
+\mathcal{E}_B(p; \boldsymbol{\varepsilon}) = \sup_{\alpha \in \RR_{\ge 0}^m} \mathcal{L}(p, \alpha), \qquad
+\mathcal{L}(p, \alpha) := \sum_{i=1}^m \left( \frac{\alpha_i}{1+\alpha_i}(1-\varepsilon_i^2) - \sum_{k=1}^m B_{ki} \alpha_k \varepsilon_k^2 \right) p_i.
+\end{equation}
+Notice that $\mathcal{L}(p,\alpha)$ is continuous on $\Delta_{m-1} \times \RR_{\ge 0}^m$, affine (hence convex) in $p \in \Delta_{m-1}$, and concave in $\alpha \in \RR_{\ge 0}^m$ (since $\alpha_i \mapsto \frac{\alpha_i}{1+\alpha_i} = 1 - \frac{1}{1+\alpha_i}$ is concave and $-\alpha_k$ is linear). Because $\Delta_{m-1}$ is compact and convex and $\RR_{\ge 0}^m$ is convex, Sion's minimax theorem~\cite{Sion58} yields strong duality without gap:
+\begin{align*}
+\min_{p \in \Delta_{m-1}} \mathcal{E}_B(p;\boldsymbol{\varepsilon})
+&= \min_{p \in \Delta_{m-1}} \sup_{\alpha \in \RR_{\ge 0}^m} \mathcal{L}(p,\alpha)
+= \sup_{\alpha \in \RR_{\ge 0}^m} \min_{p \in \Delta_{m-1}} \mathcal{L}(p,\alpha) \\
+&= \sup_{\alpha \in \RR_{\ge 0}^m} \min_{1 \le i \le m} \left( \frac{\alpha_i}{1+\alpha_i}(1-\varepsilon_i^2) - \sum_{k=1}^m B_{ki} \alpha_k \varepsilon_k^2 \right),
+\end{align*}
+establishing~\eqref{eq:sion-duality}.
+
+Now let $\Lambda_N = \{1,\dots,N\}^D \times \{1,\dots,m\}$ be any finite box in the acyclic periodic lifting $\DD_\infty$, and let $x \in \RR_{\ge 0}^{\Lambda_N}$ with $\|x\|_2 = 1$. For any $\alpha \in \RR_{\ge 0}^m$, assign the type-dependent dual parameter $\alpha_i$ to every vertex $(k,i) \in \Lambda_N$. At any boundary source where $N_{\Lambda_N}^-(k,i) = \emptyset$, the local contribution is $x_{k,i}^2 \ge \frac{\alpha_i}{1+\alpha_i}(1-\varepsilon_i^2) x_{k,i}^2$; at every non-source vertex, Lemma~\ref{lem:young} yields the same lower bound minus $\alpha_i \varepsilon_i^2 \sum_{(k',j) \in N_{\Lambda_N}^-(k,i)} x_{k',j}^2$. Summing over $\Lambda_N$ gives
+\[
+\mathcal{F}_{\DD_{\Lambda_N}}(x;\boldsymbol{\varepsilon}) \ge \sum_{(k,i) \in \Lambda_N} \left[ \frac{\alpha_i}{1+\alpha_i}(1-\varepsilon_i^2) x_{k,i}^2 - \alpha_i \varepsilon_i^2 \sum_{(k',j) \in N_{\Lambda_N}^-(k,i)} x_{k',j}^2 \right].
+\]
+Every vertex $(k',j) \in \Lambda_N$ has \emph{at most} $B_{ij}$ successors of type $i$ inside $\Lambda_N$ (exact count $B_{ij}$ in the interior, and possibly fewer near $\partial\Lambda_N$). Reordering the sum therefore gives
+\begin{align*}
+\mathcal{F}_{\DD_{\Lambda_N}}(x;\boldsymbol{\varepsilon})
+&\ge \sum_{(k',j) \in \Lambda_N} \left( \frac{\alpha_j}{1+\alpha_j}(1-\varepsilon_j^2) - \sum_{i=1}^m B_{ij} \alpha_i \varepsilon_i^2 \right) x_{k',j}^2 \\
+&\ge \min_{1 \le j \le m} \left( \frac{\alpha_j}{1+\alpha_j}(1-\varepsilon_j^2) - \sum_{i=1}^m B_{ij} \alpha_i \varepsilon_i^2 \right).
+\end{align*}
+Taking the supremum over $\alpha \in \RR_{\ge 0}^m$ and using Theorem~\ref{thm:collapse}(a) and~\eqref{eq:sion-duality} yields the uniform finite-volume lower bound $\Gamma_{\DD_{\Lambda_N}}(\boldsymbol{\varepsilon}) \ge \Gamma^\star(B;\boldsymbol{\varepsilon})$ for every $N \ge 1$.
+
+For the matching upper bound and Bloch realization as $N \to \infty$, we treat the subcritical and critical/supercritical cases separately. First suppose $\Gamma^\star(B;\boldsymbol{\varepsilon}) > 0$, and let $p^\star \in \Delta_{m-1}$ be any primal minimizer. We claim that $p^\star$ satisfies the cone inequality $(1-\varepsilon_i^2) p_i^\star \ge \varepsilon_i^2 (B p^\star)_i$ and strict positivity $p_i^\star > 0$ for all $i \in \{1,\dots,m\}$. Indeed, if $(1-\varepsilon_i^2)p_i^\star < \varepsilon_i^2(Bp^\star)_i$ for some $i$, replacing $p_i^\star$ by $\tilde{p}_i := \frac{\varepsilon_i^2}{1-\varepsilon_i^2}(Bp^\star)_i > p_i^\star$ leaves the $i$-th summand equal to $0$, does not increase any other summand (since $B \ge 0$), and strictly increases the total mass $\|\tilde{p}\|_1 > 1$; normalizing $\tilde{p}/\|\tilde{p}\|_1 \in \Delta_{m-1}$ strictly decreases the $1$-homogeneous objective $\mathcal{E}_B > 0$, contradicting minimality of $p^\star$. Moreover, if $p_i^\star = 0$ for some $i$, the cone inequality forces $(Bp^\star)_i = 0$, hence $p_j^\star = 0$ for every $j$ with $B_{ij} > 0$; iterating along directed paths using the irreducibility of $B$ yields $p^\star = 0$, contradicting $\sum_i p_i^\star = 1$. Thus $p_i^\star > 0$ and $(Bp^\star)_i > 0$ for all $i$, so the Bloch weights $c_{ij}^\star = \sqrt{p_j^\star / (Bp^\star)_i}$ are well defined and satisfy $\sum_j B_{ij} (c_{ij}^\star)^2 = 1$. On $\Lambda_N$, define rank-one projections $Q_{k,i} = |u_{k,i}\rangle\langle u_{k,i}|$ with $u_{k,i} = e_{k,i}$ at boundary sources and $u_{k,i} = \sqrt{1-\varepsilon_i^2}\,e_{k,i} - \varepsilon_i \sum_{(k',j) \in N_{\Lambda_N}^-(k,i)} \tilde{c}_{k,i;k',j} e_{k',j}$ (using $c_{ij}^\star$ in the interior, where all $B_{ij}$ predecessors lie inside $\Lambda_N$, and rescaled unit weights on the boundary shell). Evaluating on the normalized sine-modulated test vector
+\[
+x_{k,i}^{(N)} := \sqrt{p_i^\star}\, \eta_N(k), \qquad \eta_N(k) := \left(\frac{2}{N+1}\right)^{D/2} \prod_{r=1}^D \sin\!\left(\frac{\pi k_r}{N+1}\right),
+\]
+for every displacement $\delta \in \ZZ^D$ with $\|\delta\|_\infty \le R$ (the finite interaction range of $\DD_\infty$), telescoping the $D$-fold sine product and using $|\sin(\frac{\pi(k_r-\delta_r)}{N+1}) - \sin(\frac{\pi k_r}{N+1})| \le \frac{\pi|\delta_r|}{N+1}$ gives
+\[
+|\eta_N(k-\delta) - \eta_N(k)| \le \frac{\pi D R}{N+1}\left(\frac{2}{N+1}\right)^{D/2}.
+\]
+Hence at every interior cell $k \in \Lambda_N^{\mathrm{int}} := \{R+1,\dots,N-R\}^D$, Minkowski's inequality yields
+\[
+\left|\sqrt{\sum_{(k',j) \in N_{\Lambda_N}^-(k,i)} p_j^\star \eta_N(k')^2} - \sqrt{(Bp^\star)_i}\,\eta_N(k)\right| \le \sqrt{(Bp^\star)_i}\,\frac{\pi D R}{N+1}\left(\frac{2}{N+1}\right)^{D/2}.
+\]
+Since $\sum_{k \in \{1,\dots,N\}^D} \eta_N(k)^2 = 1$ and $\sum_{k \in \Lambda_N^{\mathrm{int}}} (\frac{2}{N+1})^D \le 2^D$, expanding the squares and summing over $k \in \Lambda_N^{\mathrm{int}}$ gives an interior contribution of at most $\mathcal{E}_B(p^\star;\boldsymbol{\varepsilon}) + O_{B,D,R}(N^{-1})$. Meanwhile, the boundary shell $\partial_R\Lambda_N := \{1,\dots,N\}^D \setminus \Lambda_N^{\mathrm{int}}$ has cardinality at most $2 D R N^{D-1}$. Directly in the scalar functional~\eqref{eq:scalar-collapse}, $(a-b)_+^2 \le a^2$ bounds each boundary-shell cell by $\sum_{i=1}^m (x_{k,i}^{(N)})^2 = \eta_N(k)^2 \le (\frac{2}{N+1})^D$, immediately giving $\limsup_{N\to\infty}\Gamma_{\DD_{\Lambda_N}}(\boldsymbol{\varepsilon}) \le \mathcal{E}_B(p^\star;\boldsymbol{\varepsilon})$ via Theorem~\ref{thm:collapse}(a). Furthermore, for the explicit periodic rank-one projections $Q_{k,i} = |u_{k,i}\rangle\langle u_{k,i}|$ themselves, every vertex $(k,i)$ with $k \in \partial_R\Lambda_N$ satisfies both $0 \le \sqrt{1-\varepsilon_i^2}\,x_{k,i}^{(N)} \le \sqrt{(1-\varepsilon_i^2)p_i^\star}(\frac{2}{N+1})^{D/2}$ and (by Cauchy--Schwarz and the cone inequality $(1-\varepsilon_i^2)p_i^\star \ge \varepsilon_i^2(Bp^\star)_i$)
+\[
+0 \le \varepsilon_i \sum_{(k',j) \in N_{\Lambda_N}^-(k,i)} \tilde{c}_{k,i;k',j}\, x_{k',j}^{(N)}
+\le \varepsilon_i \sqrt{(Bp^\star)_i}\left(\frac{2}{N+1}\right)^{D/2}
+\le \sqrt{(1-\varepsilon_i^2)p_i^\star}\left(\frac{2}{N+1}\right)^{D/2},
+\]
+so their difference directly obeys $|\langle u_{k,i}, x^{(N)}\rangle|^2 \le (1-\varepsilon_i^2)p_i^\star (\frac{2}{N+1})^D \le p_i^\star (\frac{2}{N+1})^D$. Summing over $i \in \{1,\dots,m\}$ and $k \in \partial_R\Lambda_N$ bounds the entire boundary-shell energy of $\sum Q_{k,i}$ on $x^{(N)}$ by $2^{D+1} D R / N \to 0$. Thus $\limsup_{N\to\infty} \Gamma_{\DD_{\Lambda_N}}(\boldsymbol{\varepsilon}) \le \mathcal{E}_B(p^\star;\boldsymbol{\varepsilon}) = \Gamma^\star(B;\boldsymbol{\varepsilon})$.
+
+Second, suppose $\Gamma^\star(B;\boldsymbol{\varepsilon}) = 0$, so $\rho := \rho(D_{\boldsymbol{\varepsilon}} B) \ge 1$ by Part~(b) (proved independently below from~\eqref{eq:sion-duality}). Let $p^\star \in \Delta_{m-1}$ be the strictly positive Perron--Frobenius right eigenvector of the irreducible non-negative matrix $D_{\boldsymbol{\varepsilon}} B$, satisfying $\frac{\varepsilon_i^2}{1-\varepsilon_i^2}(Bp^\star)_i = \rho p_i^\star \ge p_i^\star$ for all $i$. Define rescaled admissible local overlaps $\tilde{\varepsilon}_i \in (0, \varepsilon_i]$ by $\frac{\tilde{\varepsilon}_i^2}{1-\tilde{\varepsilon}_i^2} := \frac{1}{\rho}\frac{\varepsilon_i^2}{1-\varepsilon_i^2} = \frac{p_i^\star}{(Bp^\star)_i}$. Then $\sqrt{1-\tilde{\varepsilon}_i^2}\sqrt{p_i^\star} = \tilde{\varepsilon}_i\sqrt{(Bp^\star)_i}$ holds identically for all $i$, so the rank-one projections with overlaps $\tilde{\varepsilon}_i \le \varepsilon_i$ and Bloch weights $c_{ij}^\star = \sqrt{p_j^\star / (Bp^\star)_i}$ are admissible for $\boldsymbol{\varepsilon}$ and yield energy $O(N^{-1}) \to 0$ on $x^{(N)}$. Hence $\lim_{N\to\infty}\Gamma_{\DD_{\Lambda_N}}(\boldsymbol{\varepsilon}) = \Gamma^\star(B;\boldsymbol{\varepsilon})$ in all regimes.
+
+\textbf{Part (b).} Assume first that $\rho(B D_{\boldsymbol{\varepsilon}}) < 1$. Since $B$ is irreducible and $\varepsilon_i \in (0,1)$, the non-negative matrix $D_{\boldsymbol{\varepsilon}} B^\top$ is irreducible and has the same spectral radius $\rho := \rho(D_{\boldsymbol{\varepsilon}} B^\top) = \rho(B D_{\boldsymbol{\varepsilon}}) < 1$. By Perron--Frobenius, there exists a strictly positive vector $u \in \RR_{>0}^m$ satisfying $D_{\boldsymbol{\varepsilon}} B^\top u = \rho u$, i.e., $(B^\top u)_i = \rho \frac{1-\varepsilon_i^2}{\varepsilon_i^2} u_i$ for every $i$. Set $\alpha_i := \delta u_i / \varepsilon_i^2 > 0$ with $\delta > 0$. Then for every $i \in \{1,\dots,m\}$,
+\[
+\frac{\alpha_i}{1+\alpha_i}(1-\varepsilon_i^2) - \sum_{k=1}^m B_{ki} \alpha_k \varepsilon_k^2
+= \delta\,\frac{1-\varepsilon_i^2}{\varepsilon_i^2}\, u_i \left( \frac{1}{1 + \delta u_i/\varepsilon_i^2} - \rho \right).
+\]
+Choosing $\delta > 0$ small enough that $(1 + \delta u_i/\varepsilon_i^2)^{-1} > \rho$ for all $i$ gives a strictly positive dual lower bound, so $\Gamma^\star(B;\boldsymbol{\varepsilon}) > 0$.
+
+Conversely, suppose $\rho(B D_{\boldsymbol{\varepsilon}}) \ge 1$. Then $\rho(D_{\boldsymbol{\varepsilon}} B) = \rho(B D_{\boldsymbol{\varepsilon}}) \ge 1$, and by Perron--Frobenius for the irreducible non-negative matrix $D_{\boldsymbol{\varepsilon}} B$, there exists $v \in \RR_{>0}^m$ with $D_{\boldsymbol{\varepsilon}} B v = \rho v \ge v$. Equivalently, $\varepsilon_i^2 (Bv)_i \ge (1-\varepsilon_i^2) v_i$ for every $i$. Setting $p := v / \|v\|_1 \in \Delta_{m-1}$ yields $\sqrt{(1-\varepsilon_i^2)p_i} - \varepsilon_i\sqrt{(Bp)_i} \le 0$ for all $i$, so $\Gamma^\star(B;\boldsymbol{\varepsilon}) \le \mathcal{E}_B(p;\boldsymbol{\varepsilon}) = 0$.
+
+\textbf{Part (c).} For $B = \begin{psmallmatrix} 0 & d_A \\ d_B & 0 \end{psmallmatrix}$ and $\varepsilon_A = \varepsilon_B = \varepsilon$, we have $B D_{\boldsymbol{\varepsilon}} = \frac{\varepsilon^2}{1-\varepsilon^2} B$, whose spectral radius is $\frac{\varepsilon^2}{1-\varepsilon^2}\sqrt{d_A d_B}$. Thus $\rho(B D_{\boldsymbol{\varepsilon}}) < 1$ if and only if $\varepsilon^2 < (1 + \sqrt{d_A d_B})^{-1}$, yielding~\eqref{eq:bip-threshold}. Moreover, for any $p = (x_A^2, x_B^2) \in \Delta_1$ with $x_A, x_B \ge 0$, the primal objective is
+\[
+\mathcal{E}_B(p;\varepsilon) = \big(\sqrt{1-\varepsilon^2}\,x_A - \varepsilon\sqrt{d_A}\,x_B\big)_+^2 + \big(\sqrt{1-\varepsilon^2}\,x_B - \varepsilon\sqrt{d_B}\,x_A\big)_+^2.
+\]
+Define the $2\times 2$ Bloch matrix
+\begin{align*}
+M &:= \begin{pmatrix} \sqrt{1-\varepsilon^2} & -\varepsilon\sqrt{d_A} \\ -\varepsilon\sqrt{d_B} & \sqrt{1-\varepsilon^2} \end{pmatrix}, \\
+M^\top M &= \begin{pmatrix} 1 + (d_B-1)\varepsilon^2 & -\varepsilon\sqrt{1-\varepsilon^2}(\sqrt{d_A}+\sqrt{d_B}) \\ -\varepsilon\sqrt{1-\varepsilon^2}(\sqrt{d_A}+\sqrt{d_B}) & 1 + (d_A-1)\varepsilon^2 \end{pmatrix}.
+\end{align*}
+For $\varepsilon < \varepsilon_c(d_A,d_B)$, $\det M = 1 - \varepsilon^2 - \varepsilon^2\sqrt{d_A d_B} > 0$, so $M^\top M$ is positive definite with strictly negative off-diagonal entries. Its Perron--Frobenius ground eigenvector $x^\star = (x_A^\star, x_B^\star)^\top > 0$ has $w = M x^\star$ satisfying $M^\top w = \lambda_{\min}(M^\top M) x^\star > 0$: explicitly, $\sqrt{1-\varepsilon^2}\,w_A - \varepsilon\sqrt{d_B}\,w_B > 0$ and $\sqrt{1-\varepsilon^2}\,w_B - \varepsilon\sqrt{d_A}\,w_A > 0$. Multiplying the first by $\sqrt{1-\varepsilon^2}$ and adding $\varepsilon\sqrt{d_B}$ times the second gives $(\det M)\, w_A > 0$, hence $w_A > 0$ and symmetrically $w_B > 0$. Thus $M x^\star > 0$, so $\Gamma_{\mathrm{bip}}^\star(d_A, d_B;\varepsilon) \le \mathcal{E}_B((x^\star)^{\circ 2};\varepsilon) = \|M x^\star\|_2^2 = \lambda_{\min}(M^\top M)$. Conversely, setting $\alpha_i^\star := w_i / (\varepsilon\sqrt{d_i}\,x_{\bar{i}}^\star) > 0$ ($\bar{A}=B, \bar{B}=A$) gives $\frac{\alpha_i^\star}{1+\alpha_i^\star} = w_i / (\sqrt{1-\varepsilon^2}\,x_i^\star)$ and therefore
+\[
+\frac{\alpha_i^\star}{1+\alpha_i^\star}(1-\varepsilon^2) - d_{\bar{i}} \alpha_{\bar{i}}^\star \varepsilon^2
+= \frac{\sqrt{1-\varepsilon^2}\,w_i - \varepsilon\sqrt{d_{\bar{i}}}\,w_{\bar{i}}}{x_i^\star}
+= \frac{(M^\top w)_i}{x_i^\star} = \lambda_{\min}(M^\top M)
+\]
+for both $i \in \{A, B\}$. Hence the dual supremum in~\eqref{eq:sion-duality} is at least $\lambda_{\min}(M^\top M)$, proving equality on $(0, \varepsilon_c(d_A,d_B))$. Computing the smaller eigenvalue of the $2\times 2$ symmetric matrix $M^\top M$ yields~\eqref{eq:bip-closed}, which also agrees at both endpoints: at $\varepsilon = 0$ it gives $1$, and at $\varepsilon = \varepsilon_c(d_A,d_B)$ it vanishes identically, matching Part~(b).
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\caption{Certified bipartite periodic graph benchmarks (Theorem~\ref{thm:sion-pf}): exact thresholds $\varepsilon_c(d_A,d_B)$ vs.\ classical Nachtergaele barrier $1/\sqrt{d_{\max}+1}$, exact rational dual lower bounds (Layer 1), and 65-digit interval enclosures of $\Gamma_{\mathrm{bip}}^\star(d_A,d_B;\varepsilon)$ (Layer 2).}
+\label{tab:bipartite}
+\smallskip
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$(d_A, d_B)$ & $\varepsilon$ & Classical $\varepsilon_c^{\mathrm{Nac}}$ & Bipartite $\varepsilon_c(d_A,d_B)$ & Layer-1 Dual Cert & $\Gamma_{\mathrm{bip}}^\star(d_A,d_B;\varepsilon)$ \\
+\midrule
+$(1, 3)$ & $1/2$ & $0.500000$ (fails) & $0.60500033\dots$ & $149/5360 \approx 0.02780$ & $0.040860201284\dots$ \\
+$(1, 3)$ & $3/5$ & $0.500000$ (fails) & $0.60500033\dots$ & $2129/25432500 \approx 0.0000837$ & $0.000099631543\dots$ \\
+$(1, 4)$ & $1/2$ & $0.447214$ (fails) & $0.57735026\dots$ & $37/2900 \approx 0.01276$ & $0.022918271701\dots$ \\
+$(2, 5)$ & $2/5$ & $0.408248$ & $0.49015617\dots$ & $386709/9568750 \approx 0.04041$ & $0.040433806299\dots$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Halmos Rigidity and Distance-Resolved Water-Filling}\label{sec:waterfilling}
+
+\begin{proof}[Proof of Theorem~\ref{thm:waterfilling}]
+\textbf{Part (a).} By~\eqref{eq:dag-axioms}, $Q_n E_m = 0$ for all $m > n$ and $[Q_n, E_m] = 0$ for all $m \le n-\ell$. Hence $Q_n$ leaves both $\bigoplus_{m > n} E_m$ and $\bigoplus_{m \le n-\ell} E_m$ invariant, so it reduces their orthogonal complement $W_n = E_n \oplus F_n$. Write the block decomposition of the orthogonal projection $Q_n|_{W_n}$ with respect to $W_n = E_n \oplus F_n$ as
+\[
+Q_n|_{W_n} = \begin{pmatrix} A & X \\ X^* & C \end{pmatrix}, \qquad A = E_n Q_n E_n, \quad X = E_n Q_n F_n, \quad C = F_n Q_n F_n.
+\]
+Idempotence $Q_n^2 = Q_n$ gives $A - A^2 = X X^*$ and $C - C^2 = X^* X$. Since $\|A\| \le 1$ and $\|(I - Q_n) E_n\| = \varepsilon_n < 1$, we have $\spec(A) \subset [1-\varepsilon_n^2, 1]$ and $\inf\spec(A) = 1 - \varepsilon_n^2 > 0$. By Halmos's two-projection theorem~\cite{Halmos69} (using the polar decomposition $X = U |X|$ with $|X| = \sqrt{C(I-C)}$ and $|X^*| = \sqrt{A(I-A)}$, which intertwines $A$ on $(\ker X^*)^\perp$ with $I_{F_n} - C$ on $(\ker X)^\perp$ via $A U = U (I_{F_n} - C)$), every spectral value $\lambda \in \spec(A) \cap (0,1)$ has $1 - \lambda \in \spec(C)$. If $\varepsilon_n = 0$, $\varepsilon_n \le \|Q_n F_n\|$ is trivial; if $\varepsilon_n \in (0,1)$, then $\lambda = 1 - \varepsilon_n^2 \in \spec(A) \cap (0,1)$, so $\varepsilon_n^2 = 1 - \lambda \in \spec(C)$, whence
+\[
+\varepsilon_n^2 \le \|C\| = \|F_n Q_n F_n\| = \|Q_n F_n\|^2.
+\]
+Furthermore, for any unit vector $w = \sum_{j=1}^{k} w_j \in F_n$ ($k := \min(\ell-1, n-1)$, $w_j = E_{n-j} w$),
+\begin{align*}
+\|Q_n w\|
+&= \sup_{\|u_0\|=1} \Big|\Big\langle Q_n u_0, \sum_{j=1}^k w_j\Big\rangle\Big|
+\le \sup_{\|u_0\|=1} \sum_{j=1}^k \|E_{n-j} Q_n u_0\| \|w_j\| \\
+&\le \sum_{j=1}^k \|Q_n E_{n-j}\| \|w_j\|
+\le \sqrt{\sum_{j=1}^k \sigma_{n,j}^2},
+\end{align*}
+by Cauchy--Schwarz (using $\|E_{n-j} Q_n\| = \|Q_n E_{n-j}\| = \sigma_{n,j}$ and $\sum_j \|w_j\|^2 = 1$). Taking the supremum over unit $w \in F_n$ yields $\|Q_n F_n\| \le (\sum_{j=1}^k \sigma_{n,j}^2)^{1/2}$, proving~\eqref{eq:halmos-rigidity}. For $\ell = 2$ and $n \ge 2$, $F_n = E_{n-1}$, so $\sigma_{n,1} = \|Q_n F_n\| \ge \varepsilon_n$ unconditionally.
+
+\textbf{Part (b).} Fix $n$ and a vector $\psi = \sum_{m=1}^L v_m$ with $v_m = E_m \psi$ and $x_m = \|v_m\|$. If $x_n = 0$, the lower bound $(\cdot)_+^2$ is $0$; assume $x_n > 0$. Since $\|(I - Q_n)v_n\| \le \varepsilon x_n < x_n$, the vector $Q_n v_n$ is nonzero; define the unit vector $u := Q_n v_n / \|Q_n v_n\| \in \ran(Q_n)$. Projecting $Q_n(v_n + \sum_{j=1}^{\ell-1} v_{n-j})$ (setting $v_m := 0$ for $m \le 0$) onto $\CC u \subset \ran(Q_n)$ gives
+\[
+\|Q_n \psi\|^2 \ge \Big\|Q_n\Big(v_n + \sum_{j=1}^{\ell-1} v_{n-j}\Big)\Big\|^2 \ge \Big|\langle u, v_n\rangle + \sum_{j=1}^{\ell-1} \langle u, v_{n-j}\rangle\Big|^2
+\ge \left(\|Q_n v_n\| - \sum_{j=1}^{\ell-1} c_j x_{n-j}\right)_+^2,
+\]
+where $c_j := |\langle u, \hat{v}_{n-j}\rangle|$ ($\hat{v}_{n-j} = v_{n-j}/x_{n-j}$ when $x_{n-j} > 0$, else $c_j = 0$). Because $u \in \ran(Q_n)$, we have
+\[
+c_j = |\langle u, Q_n \hat{v}_{n-j}\rangle| \le \|u\| \|Q_n \hat{v}_{n-j}\| \le \sigma_j \qquad (1 \le j \le \ell-1),
+\]
+and by Bessel's inequality applied to the orthonormal vectors $\hat{v}_n$ and $\{\hat{v}_{n-j} : x_{n-j} > 0\}$,
+\[
+\frac{\|Q_n v_n\|^2}{x_n^2} + \sum_{j=1}^{\ell-1} c_j^2 = |\langle u, \hat{v}_n\rangle|^2 + \sum_{j=1}^{\ell-1} c_j^2 \le \|u\|^2 = 1.
+\]
+Hence $\sum_{j=1}^{\ell-1} c_j^2 \le 1 - \|Q_n v_n\|^2 / x_n^2 \le \varepsilon^2$. Setting $K := \{c \in \RR_{\ge 0}^{\ell-1} : c_j \le \sigma_j,\; \sum_{j=1}^{\ell-1} c_j^2 \le \varepsilon^2\}$, we conclude that for every $n$,
+\[
+\|Q_n \psi\|^2 \ge \left( \sqrt{1 - \varepsilon^2}\, x_n - b_n(x) \right)_+^2, \qquad b_n(x) := \max_{c \in K} \sum_{j=1}^{\ell-1} c_j x_{n-j},
+\]
+with $x_m := 0$ for $m \le 0$.
+
+Now consider the water-filling maximization~\eqref{eq:waterfilling-psi}. If $\varepsilon = 0$, then $K = \{0\}$, $\Psi_\ell(0,\boldsymbol{\sigma}) = 0$, and~\eqref{eq:waterfilling-gap} is immediate since $Q_n v_n = v_n$ gives $\|Q_n\psi\|^2 \ge x_n^2$ for all $n$. Assume henceforth that $\varepsilon > 0$. Because $\sum_{j=1}^{\ell-1} \sigma_j^2 \ge \varepsilon^2 > 0$, every maximizer $c^\star \in K$ of the linear objective $\sum_j c_j$ lies on the Euclidean sphere $\sum_j (c_j^\star)^2 = \varepsilon^2$ (otherwise some coordinate satisfies $c_j^\star < \sigma_j$ and could be strictly increased within $K$). Moreover, $c^\star$ is unique: if two distinct points $c^{(1)}, c^{(2)} \in K$ both attained $\Psi_\ell(\varepsilon,\boldsymbol{\sigma})$, their midpoint $\bar{c} := \frac{1}{2}(c^{(1)} + c^{(2)}) \in K$ would achieve the same objective value while satisfying $\|\bar{c}\|_2^2 < \varepsilon^2$ by strict convexity of the squared Euclidean norm, contradicting that every maximizer lies on the sphere. By KKT optimality, $c^\star$ has the water-filling form $c_j^\star = \min(\sigma_j, \mu)$ for a water level $\mu > 0$ (which is unique whenever $\sum_j \sigma_j^2 > \varepsilon^2$, while for $\sum_j \sigma_j^2 = \varepsilon^2$ we have $c_j^\star = \sigma_j$ for all $j$ and any $\mu \ge \max_j \sigma_j$ satisfies $c_j^\star = \min(\sigma_j,\mu)$). Omit without loss of generality any coordinates with $\sigma_j = 0$ (which force $c_j = c_j^\star = 0$), and partition the remaining indices into $S := \{j : \sigma_j \le \mu\}$ (saturated, $c_j^\star = \sigma_j$) and $U := \{j : \sigma_j > \mu\}$ (unsaturated, $c_j^\star = \mu$). For \emph{every} $c \in K$,
+\begin{align}
+\sum_{j=1}^{\ell-1} \frac{c_j^2}{c_j^\star}
+&= \sum_{j \in S} \frac{c_j^2}{\sigma_j} + \frac{1}{\mu}\sum_{j \in U} c_j^2
+= \frac{1}{\mu}\sum_{j=1}^{\ell-1} c_j^2 + \sum_{j \in S} c_j^2\left(\frac{1}{\sigma_j} - \frac{1}{\mu}\right) \nonumber \\
+&\le \frac{\varepsilon^2}{\mu} + \sum_{j \in S} \sigma_j^2\left(\frac{1}{\sigma_j} - \frac{1}{\mu}\right)
+= \sum_{j \in S} \sigma_j + \frac{\varepsilon^2 - \sum_{j \in S} \sigma_j^2}{\mu}
+= \sum_{j \in S} \sigma_j + |U|\mu = \sum_{j=1}^{\ell-1} c_j^\star = \Psi_\ell(\varepsilon, \boldsymbol{\sigma}), \label{eq:wf-key}
+\end{align}
+where we used $\frac{1}{\sigma_j} - \frac{1}{\mu} \ge 0$ for $j \in S$, $c_j \le \sigma_j$, $\sum_j c_j^2 \le \varepsilon^2$, and $\sum_{j\in S}\sigma_j^2 + |U|\mu^2 = \sum_j (c_j^\star)^2 = \varepsilon^2$.
+
+Applying Cauchy--Schwarz with the \emph{fixed} weights $w_j := c_j^\star > 0$ (independent of $n$) and invoking~\eqref{eq:wf-key}, we obtain for every $n$ and every $c \in K$:
+\[
+\left(\sum_{j=1}^{\ell-1} c_j x_{n-j}\right)^2 \le \left(\sum_{j=1}^{\ell-1} \frac{c_j^2}{c_j^\star}\right)\left(\sum_{j=1}^{\ell-1} c_j^\star x_{n-j}^2\right) \le \Psi_\ell(\varepsilon,\boldsymbol{\sigma}) \sum_{j=1}^{\ell-1} c_j^\star x_{n-j}^2.
+\]
+Taking the maximum over $c \in K$ and summing over $n = 1,\dots,L$ gives
+\begin{equation}\label{eq:b-l2-bound}
+\sum_{n=1}^L b_n(x)^2 \le \Psi_\ell(\varepsilon,\boldsymbol{\sigma}) \sum_{j=1}^{\ell-1} c_j^\star \sum_{n=1}^L x_{n-j}^2 \le \Psi_\ell(\varepsilon,\boldsymbol{\sigma}) \left(\sum_{j=1}^{\ell-1} c_j^\star\right) \|x\|_2^2 = \Psi_\ell(\varepsilon,\boldsymbol{\sigma})^2 \|x\|_2^2.
+\end{equation}
+Applying Lemma~\ref{lem:young} at each $n$ with a uniform $\alpha \ge 0$ yields
+\begin{align*}
+\sum_{n=1}^L \big(\sqrt{1-\varepsilon^2}\,x_n - b_n(x)\big)_+^2
+&\ge \frac{\alpha}{1+\alpha}(1-\varepsilon^2)\|x\|_2^2 - \alpha \sum_{n=1}^L b_n(x)^2 \\
+&\ge \left(\frac{\alpha}{1+\alpha}(1-\varepsilon^2) - \alpha \Psi_\ell(\varepsilon,\boldsymbol{\sigma})^2\right) \|x\|_2^2.
+\end{align*}
+Maximizing over $\alpha \ge 0$ by Lemma~\ref{lem:young} establishes~\eqref{eq:waterfilling-gap}.
+
+For sharpness, let $Q_n = |u_n\rangle\langle u_n|$ on $\CC^L$ with $u_n = e_n$ for $1 \le n < \ell$ (so $\|(I-Q_n)E_n\| = 0 \le \varepsilon$ and $\|Q_n E_{n-j}\| = 0 \le \sigma_j$ at the left boundary) and $u_n = \sqrt{1-\varepsilon^2}\,e_n - \sum_{j=1}^{\ell-1} c_j^\star e_{n-j}$ for $n \ge \ell$. Because $\sum_{j=1}^{\ell-1} (c_j^\star)^2 = \varepsilon^2$, we have $\|u_n\| = 1$ without ancillas, $\|(I-Q_n)E_n\| = \varepsilon$, $\|Q_n E_{n-j}\| = c_j^\star \le \sigma_j$, and $[Q_n, Q_m] = 0$ for $|n-m| \ge \ell$.
+\begin{itemize}[leftmargin=1.8em]
+\item If $\Psi_\ell(\varepsilon,\boldsymbol{\sigma}) \le \sqrt{1-\varepsilon^2}$, evaluating on the sinusoidal test state $x_n = \sqrt{\frac{2}{L+1}}\sin(\frac{\pi n}{L+1})$ yields $\langle x, \sum_{n=1}^L Q_n x\rangle = \Phi_\ell^\star(\varepsilon,\boldsymbol{\sigma}) + O(L^{-1})$.
+\item If $\Psi_\ell(\varepsilon,\boldsymbol{\sigma}) > \sqrt{1-\varepsilon^2}$ (so $\Phi_\ell^\star(\varepsilon,\boldsymbol{\sigma}) = 0$), consider $p(r) := \sqrt{1-\varepsilon^2} - \sum_{j=1}^{\ell-1} c_j^\star r^{-j}$ on $[1,\infty)$. Since $c_j^\star \ge 0$ with $\sum c_j^\star = \Psi_\ell > \sqrt{1-\varepsilon^2} > 0$, $p$ is strictly increasing with $p(1) < 0$ and $\lim_{r\to\infty} p(r) = \sqrt{1-\varepsilon^2} > 0$, so there exists a unique root $r_\star > 1$ satisfying $p(r_\star) = 0$. Taking the normalized exponential test state $x_n = r_\star^n / (\sum_{m=1}^L r_\star^{2m})^{1/2}$, we have $\langle u_n, x\rangle = 0$ identically for all $n \ge \ell$, while the $\ell-1$ boundary terms contribute $\sum_{n=1}^{\ell-1} x_n^2 = (r_\star^{2\ell-2}-1)/(r_\star^{2L}-1) = O(r_\star^{-2L}) \to 0$.
+\end{itemize}
+Thus $\Phi_\ell^\star(\varepsilon,\boldsymbol{\sigma})$ is sharp in every regime.
+
+\textbf{Part (c).} By Cauchy--Schwarz, $\sum_{j=1}^{\ell-1} c_j \le \varepsilon\sqrt{\ell-1}$ with equality if and only if $c_1 = \dots = c_{\ell-1} = \varepsilon/\sqrt{\ell-1}$. At $\varepsilon = 1/\sqrt{\ell}$, whenever $\min_j \sigma_j < 1/\sqrt{\ell(\ell-1)}$ and $\sum_j \sigma_j^2 > 1/\ell$, the equal-coordinate vector is infeasible for $K$, forcing $\Psi_\ell(1/\sqrt{\ell}, \boldsymbol{\sigma}) < \sqrt{(\ell-1)/\ell} = \sqrt{1-1/\ell}$. Because both $\sum_j \sigma_j^2 > \varepsilon^2$ and $\Psi_\ell(\varepsilon,\boldsymbol{\sigma}) < \sqrt{1-\varepsilon^2}$ are open conditions in $\varepsilon$ (by continuity of $\varepsilon \mapsto \Psi_\ell(\varepsilon,\boldsymbol{\sigma})$), both persist on a right neighborhood of $1/\sqrt{\ell}$, yielding $\varepsilon_c(\boldsymbol{\sigma}) > 1/\sqrt{\ell}$ strictly. As $\max_{j\ge 2}\sigma_j \to 0$ with $\sigma_1 \ge 1/\sqrt{2}$ we have $\Psi_\ell(\varepsilon,\boldsymbol{\sigma}) \to \varepsilon$, pushing $\varepsilon_c(\boldsymbol{\sigma}) \to 1/\sqrt{2}$. For $\ell = 3$, $\varepsilon = 3/5$, $\sigma_1 = 3/5$, $\sigma_2 = 21/125$: since $3(3/5)^2 = 27/25 > 1$, both $\Phi_3^{\mathrm{Nac}}(3/5)$ and $\Phi_3^\star(3/5)$ vanish; meanwhile $\sigma_2 = 21/125 < 72/125 = \sqrt{(3/5)^2 - (21/125)^2} = c_1^\star < \sigma_1$, giving $\Psi_3 = (72+21)/125 = 93/125 < 100/125 = 4/5 = \sqrt{1-\varepsilon^2}$ and $\Phi_3^\star = (7/125)^2 = 49/15625 > 0$.
+\end{proof}
+
+\section{Benchmark Quantum Spin Chains: PVBS, 1D AKLT, and Warzel--Young}\label{sec:benchmarks}
+
+\begin{proof}[Proof of Theorem~\ref{thm:benchmarks}]
+\textbf{Part (a).} For $\varepsilon \in (0, 1/\sqrt{2})$, we have $0 < \sqrt{1-\varepsilon^2} < 1$, so $1 - 2\varepsilon\sqrt{1-\varepsilon^2} > 1 - 2\varepsilon$. Since $\Phi_2^\star(\varepsilon) = (\sqrt{1-\varepsilon^2} - \varepsilon)^2 > 0$, we also have $\Phi_2^\star(\varepsilon) > (1-2\varepsilon)_+$. Strict dominance over $(1-\sqrt{2}\,\varepsilon)^2$ is the $\ell = 2$ case of Theorem~\ref{thm:collapse}(c) (equivalently, $(\sqrt{1-\varepsilon^2}+\varepsilon)^2 = 1 + 2\varepsilon\sqrt{1-\varepsilon^2} < 2$). Comparing the two classical bounds directly, $(1-\sqrt{2}\,\varepsilon)^2 - (1-2\varepsilon) = 2\varepsilon(\varepsilon - (\sqrt{2}-1))$, which is strictly negative on $(0, \sqrt{2}-1)$ and strictly positive on $(\sqrt{2}-1, 1/\sqrt{2})$.
+
+\textbf{Part (b).} In the 1D spin-$1/2$ PVBS model on $(\CC^2)^{\otimes L}$~\cite{BN12,BHNY15}, the nearest-neighbor interaction $h_{k,k+1} = |\phi_{k,k+1}\rangle\langle\phi_{k,k+1}| + |11\rangle\langle 11|$ with $\phi_{k,k+1} = (1+\lambda^2)^{-1/2}(\lambda|10\rangle - |01\rangle)$ ($\lambda \in (0,1]$) conserves total particle number $N = \sum_{k=1}^L |1\rangle\langle 1|_k$, decomposing $(\CC^2)^{\otimes L} = \bigoplus_{N=0}^L V_N$. We first give a self-contained proof (recovering~\cite[Theorem~3.1]{BN12} directly) that every $N$-particle sector $V_N = \operatorname{span}\{|x_1,\dots,x_N\rangle : 1 \le x_1 < \dots < x_N \le L\}$ is unitarily equivalent to free spinless fermions. Let $h^{(1)} = \sum_{k=1}^{L-1} |\phi_{k,k+1}^{(1)}\rangle\langle\phi_{k,k+1}^{(1)}|$ on $\CC^L$ denote the one-particle restriction, where $|\phi_{k,k+1}^{(1)}\rangle = (1+\lambda^2)^{-1/2}(\lambda e_k - e_{k+1})$, and define the Jordan--Wigner ordering isometry $U_N : V_N \to \bigwedge^N \CC^L$ by $U_N |x_1,\dots,x_N\rangle := e_{x_1} \wedge \dots \wedge e_{x_N}$. On each bond $(k,k+1)$, compare $h_{k,k+1}|_{V_N}$ with the second-quantized operator $d\Gamma(|\phi_{k,k+1}^{(1)}\rangle\langle\phi_{k,k+1}^{(1)}|)|_{\bigwedge^N \CC^L}$ across the four local occupation patterns of $\{k,k+1\}$:
+\begin{itemize}[leftmargin=1.8em]
+\item on $(0,0)$, both operators vanish;
+\item on $(1,0)$ and $(0,1)$, hopping a single particle between adjacent sites $k$ and $k+1$ crosses no other occupied site (hence produces no fermionic sign), so both operators share the exact $2\times 2$ block $(1+\lambda^2)^{-1}\begin{psmallmatrix} \lambda^2 & -\lambda \\ -\lambda & 1 \end{psmallmatrix}$;
+\item on $(1,1)$, the PVBS penalty $|11\rangle\langle 11|$ acts as $+1$, while on $\bigwedge^N\CC^L$ hopping vanishes by Pauli exclusion ($e_k \wedge e_k = e_{k+1} \wedge e_{k+1} = 0$) and the diagonal equals $h_{k,k}^{(1)} + h_{k+1,k+1}^{(1)} = \frac{\lambda^2}{1+\lambda^2} + \frac{1}{1+\lambda^2} = 1$.
+\end{itemize}
+Summing over $k = 1,\dots,L-1$ establishes $U_N (H_L|_{V_N}) U_N^* = d\Gamma(h^{(1)})|_{\bigwedge^N \CC^L}$ identically for every $0 \le N \le L$. Letting $0 = \mu_0 < \mu_1 < \dots < \mu_{L-1}$ denote the eigenvalues of the irreducible Jacobi matrix $h^{(1)}$ (with unique ground state $|\Omega_L\rangle$ at $\mu_0 = 0$), the eigenvalues of $H_L|_{V_N}$ are $\mu_{i_1} + \dots + \mu_{i_N}$ ($0 \le i_1 < \dots < i_N \le L-1$). Thus $N = 0$ has sole eigenvalue $0$, $N = 1$ has ground state $\mu_0 = 0$ and spectral gap $\mu_1 = \gamma^{(1)}(L)$, and every $N \ge 2$ sector has minimum eigenvalue $\mu_0 + \mu_1 + \dots + \mu_{N-1} \ge \mu_1 = \gamma^{(1)}(L)$. Hence the full-space spectral gap of $H_L$ on $(\CC^2)^{\otimes L}$ equals $\gamma^{(1)}(L)$ for every $L \ge 2$.
+
+In the one-particle sector, the ground state on $[1,n]$ is $|\Omega_n\rangle = Z_n^{-1/2}\sum_{k=1}^n \lambda^{k-1}|k\rangle$ with $Z_n = \sum_{k=1}^n \lambda^{2(k-1)}$. Thus $G_n = \operatorname{Proj}\operatorname{span}\{|\Omega_n\rangle, |n+1\rangle,\dots,|L\rangle\}$, and $E_n = G_{n-1} - G_n = |e_n\rangle\langle e_n|$ has rank one with $|e_n\rangle = Z_n^{-1/2}(\lambda^{n-1}|\Omega_{n-1}\rangle - Z_{n-1}^{1/2}|n\rangle)$. Direct evaluation against $Q_n = |\phi_{n-1,n}\rangle\langle\phi_{n-1,n}|$ gives
+\[
+1 - \varepsilon_n^2 = |\langle \phi_{n-1,n} | e_n\rangle|^2 = \frac{Z_n}{(1+\lambda^2) Z_{n-1}}
+\;\xrightarrow{n\to\infty}\; \frac{1}{1+\lambda^2},
+\]
+since $Z_n \to (1-\lambda^2)^{-1}$ for $\lambda \in (0,1)$ and $Z_n = n \Rightarrow Z_n/Z_{n-1} \to 1$ at the gapless critical point $\lambda=1$. Hence $\varepsilon(\lambda) = \lambda/\sqrt{1+\lambda^2}$, and $\Phi_2^\star(\varepsilon(\lambda)) = (1 - \lambda)^2/(1 + \lambda^2)$ coincides identically with the exact thermodynamic spectral gap $\min_{k \in [-\pi,\pi]} (1+\lambda^2)^{-1}|\lambda - e^{ik}|^2 = (1-\lambda)^2/(1+\lambda^2)$ of the full PVBS spin chain across the entire gapped phase $\lambda \in (0,1)$ and at the critical point $\lambda = 1$.
+
+\textbf{Part (c).} The spin-$1$ AKLT ground space on a chain of length $n$ is spanned by the four MPS vectors $|\psi(M)\rangle_n = \sum_{s_1,\dots,s_n} \Tr(M A_{s_1}\cdots A_{s_n}) |s_1\cdots s_n\rangle$ ($M \in M_2(\CC)$), with matrices $A_+ = \sqrt{2/3}\,E_{01}$, $A_0 = \sqrt{1/3}(-E_{00}+E_{11})$, $A_- = -\sqrt{2/3}\,E_{10}$. The transfer map $\mathcal{E}(X) = \sum_{s} A_s X A_s^*$ has eigenvalues $1$ (on $I_2$) and $-1/3$ (triply degenerate on Pauli matrices $X, Y, Z$), so setting $t := (-1/3)^s$ gives $\mathcal{E}^s(X) = \frac{1-t}{2}\Tr(X) I_2 + t X$ for all $X \in M_2(\CC)$. Evaluating the inner product in the orthonormal Hilbert--Schmidt basis $\{B_0, B_1, B_2, B_3\} = \{I_2, X, Y, Z\}/\sqrt{2}$ immediately yields
+\[
+\langle \psi(B_a) | \psi(B_b) \rangle_s = \frac{1-t}{2}\Tr(B_a^* B_b) + t\,\overline{\Tr(B_a)}\Tr(B_b) = \frac{1-t}{2}\delta_{ab} + 2t\,\delta_{a0}\delta_{b0},
+\]
+so the $4\times 4$ Gram matrix of length $s$ (and analogously length $2s$, with $t \mapsto t^2$) is diagonal with entries
+\[
+g_0 := \frac{1 + 3t}{2}, \qquad g_1 := \frac{1 - t}{2} \quad (\text{mult.\ } 3), \qquad
+G_0 := \frac{1 + 3t^2}{2}, \qquad G_1 := \frac{1 - t^2}{2} \quad (\text{mult.\ } 3),
+\]
+where $G_a$ are the length-$2s$ Gram weights. (For $s=1$, $t=-1/3$ gives $g_0 = 0$, so the single-site singlet vector vanishes and $\dim P_1 = 3$, while for $s \ge 2$ all $g_a, G_a > 0$ and $\dim P_s = 4$.) Because the AKLT Hamiltonian is frustration-free, $\ker H_{[1,2s]} \subset \ker H_{[1,s]} \otimes \ker H_{[s+1,2s]}$. Although $\dim\ran(G_2) = \dim(P_{LM} \otimes \HH_R) = 4\cdot 3^s$, since $\ran(g_3) = \HH_L \otimes P_{MR} \subset \HH_L \otimes P_M \otimes P_R$, any vector in $\ran(G_2) \ominus (P_{LM} \otimes P_R)$ is annihilated by $g_3$. Hence the nonzero spectrum of $G_2 g_3 G_2$ coincides with the eigenvalues of $K^* K$ on $P_{LM} \otimes P_R$ (dimension $16$ for $s \ge 2$, dimension $12$ for $s=1$), where $K : P_{LM} \otimes P_R \to P_L \otimes P_{MR}$ has matrix entries in the orthonormal Pauli-MPS bases $\{e_c^{LM} \otimes e_d^R\}$ and $\{e_a^L \otimes e_f^{MR}\}$ given by
+\[
+K_{(a,f),(c,d)} = \sqrt{\frac{g_a}{G_f}}\,\widehat{K}_{(a,f),(c,d)}\,\sqrt{\frac{g_d}{G_c}}, \qquad
+\widehat{K}_{(a,f),(c,d)} := \sum_{b=0}^3 \overline{C_{f,b,d}}\, C_{c,a,b}\, g_b,
+\]
+with $C_{c,a,b} = \Tr(B_c^* B_a B_b)$ ($\sqrt{2}\,C_{0,a,b} = \delta_{ab}$, $\sqrt{2}\,C_{c,0,b} = \delta_{cb}$, $\sqrt{2}\,C_{c,a,0} = \delta_{ca}$, and $\sqrt{2}\,C_{c,a,b} = i\epsilon_{abc}$ for $a,b,c \in \{1,2,3\}$). Since $K$ commutes with the diagonal $\mathrm{SU}(2)$ action, under the Clebsch--Gordan decomposition $(0 \oplus 1) \otimes (0 \oplus 1) = 0^{\oplus 2} \oplus 1^{\oplus 3} \oplus 2^{\oplus 1}$, $K = W_{\mathrm{row}} \widehat{K} W_{\mathrm{col}}$ splits into three explicit blocks (for $s \ge 2$):
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item \emph{Spin-$2$ quintuplet ($5\times 1$, representative $\frac{e_{11}-e_{22}}{\sqrt{2}}$):} Evaluating $\widehat{K}_{(a,f),(c,d)} = \sum_{b=0}^3 \overline{C_{f,b,d}}\,C_{c,a,b}\,g_b$ directly from the Pauli structure constants yields $\widehat{K}_{(1,1),(1,1)} = \frac{1}{2}g_0 = \frac{1+3t}{4}$ (from $b=0$ alone) and $\widehat{K}_{(1,1),(2,2)} = \frac{1}{2}g_1 = \frac{1-t}{4}$ (from $b=3$ alone, since $\overline{C_{1,3,2}}\,C_{2,1,3} = (i/\sqrt{2})(-i/\sqrt{2}) = 1/2$). Subtracting gives $\widehat{K}^{(2)} = \widehat{K}_{(1,1),(1,1)} - \widehat{K}_{(1,1),(2,2)} = t$. With weights $W_{\mathrm{row}}^{(2)} = W_{\mathrm{col}}^{(2)} = \sqrt{g_1/G_1} = (1+t)^{-1/2}$, we obtain $K^{(2)} = \frac{t}{1+t}$ and hence $\lambda_q(t) = \frac{t^2}{(1+t)^2}$ (multiplicity $5$).
+\item \emph{Spin-$0$ singlet ($1\times 2$, orthonormal basis $\{e_{00},\, \frac{e_{11}+e_{22}+e_{33}}{\sqrt{3}}\}$):} Evaluating $\widehat{K}_{(a,f),(c,d)}$ from $C_{c,a,b}$ directly gives
+\[
+\widehat{K}^{(0)} = \frac{1}{4}\begin{pmatrix} 1 + 3t & \sqrt{3}(1 - t) \\ \sqrt{3}(1 - t) & 3 + t \end{pmatrix}, \qquad
+W_{\mathrm{row}}^{(0)} = W_{\mathrm{col}}^{(0)} = \diag\!\left(\sqrt{\frac{g_0}{G_0}},\; \sqrt{\frac{g_1}{G_1}}\right).
+\]
+Hence $\det \widehat{K}^{(0)} = \frac{1}{16}\big((1+3t)(3+t) - 3(1-t)^2\big) = t$, so the real symmetric $2\times 2$ matrix $K^{(0)}$ has $\det K^{(0)} = \frac{g_0 g_1}{G_0 G_1}\, t = \frac{t(1+3t)}{(1+t)(1+3t^2)}$. Because $G_3$ supplies one unit eigenvector in the spin-$0$ sector, the remaining eigenvalue of $K^{(0)}$ equals $\det K^{(0)}$, giving $\lambda_s(t) = (\det K^{(0)})^2 = \frac{t^2(1+3t)^2}{(1+t)^2(1+3t^2)^2}$.
+\item \emph{Spin-$1$ triplet ($3\times 3$ repeated $3$ times; $m=0$ orthonormal basis $\{e_{03},\, e_{30},\, \frac{i}{\sqrt{2}}(e_{12}-e_{21})\}$):} Direct evaluation from $C_{c,a,b}$ yields
+\[
+\widehat{K}^{(1)} = \frac{1}{4}\begin{pmatrix} 1 + 3t & 1 - t & \sqrt{2}(1 - t) \\ 1 - t & 1 + 3t & \sqrt{2}(1 - t) \\ \sqrt{2}(1 - t) & \sqrt{2}(1 - t) & 2(1 + t) \end{pmatrix},
+\]
+with $W_{\mathrm{row}}^{(1)} = \diag(\sqrt{g_0/G_1},\sqrt{g_1/G_0},\sqrt{g_1/G_1})$ and $W_{\mathrm{col}}^{(1)} = \diag(\sqrt{g_1/G_0},\sqrt{g_0/G_1},\sqrt{g_1/G_1})$. Notice that $\widehat{K}^{(1)}$ has eigenvectors $(1,-1,0)^\top$ (eigenvalue $t$), $(1,1,-\sqrt{2})^\top$ (eigenvalue $t$), and $(1,1,\sqrt{2})^\top$ (eigenvalue $1$), so $\det \widehat{K}^{(1)} = t^2$ identically. Multiplying by $\det(W_{\mathrm{row}}^{(1)} W_{\mathrm{col}}^{(1)}) = \frac{g_0 g_1^2}{G_0 G_1^2} = \frac{1+3t}{(1+t)^2(1+3t^2)}$ yields
+\[
+\det\!\big((K^{(1)})^* K^{(1)}\big) = (\det K^{(1)})^2 = \frac{t^4(1+3t)^2}{(1+t)^4(1+3t^2)^2}.
+\]
+Meanwhile, using $\frac{g_1}{G_1} = \frac{1}{1+t}$, $\frac{g_0}{G_1} = \frac{1+3t}{1-t^2}$, and $\frac{g_1}{G_0} = \frac{1-t}{1+3t^2}$, every factor of $(1-t)$ cancels identically when summing the nine squared entries $(W_{\mathrm{row},i}^{(1)})^2 (\widehat{K}_{ij}^{(1)})^2 (W_{\mathrm{col},j}^{(1)})^2$ in pairs ($(1,1)+(2,2)$, $(1,2)$, $(2,1)$, $(1,3)+(3,2)$, $(2,3)+(3,1)$, $(3,3)$):
+\begin{align*}
+\|K^{(1)}\|_F^2
+&= \frac{(1+3t)^3 + 2(1-t)^3}{8(1+t)(1+3t^2)} + \frac{(1+3t)^2 + 4(1+3t)(1-t)}{16(1+t)^2} + \frac{(1-t)^4}{16(1+3t^2)^2} + \frac{1}{4} \\
+&= 1 + \frac{t^2\,\bar{\tau}(t)}{(1+t)^2(1+3t^2)^2}, \qquad \bar{\tau}(t) := t^4 + 16t^3 + 7t^2 + 6t + 2.
+\end{align*}
+Factoring out the unit eigenvalue coming from $G_3$ (multiplicity $3$ across the three $m \in \{-1,0,1\}$ copies, completing the $4$-dimensional kernel $G_3$), the two nontrivial eigenvalues of $(K^{(1)})^* K^{(1)}$ are $\lambda_{1,\pm}(t) = \frac{t^2}{(1+t)^2(1+3t^2)^2}\, y_\pm(t)$, where $y_\pm(t)$ are the roots of
+\[
+P_{\mathrm{trip}}(y) := y^2 - \bar{\tau}(t)\, y + (1+3t)^2(1+3t^2)^2 = 0.
+\]
+\end{enumerate}
+For the degenerate case $s = 1$ ($t = -1/3$, $g_0 = 0$), the basis vectors carrying $g_0$ ($e_{00}$ in spin-$0$, $e_{03}$ in row spin-$1$, and $e_{30}$ in column spin-$1$) drop out: spin-$2$ still gives $K^{(2)} = (-1/3)/(2/3) = -1/2$ ($\lambda_q = 1/4$); spin-$0$ reduces to the $1\times 1$ entry $(3+t)/(4(1+t)) = 1$ (solely in $G_3$); and spin-$1$ reduces to the $2\times 2$ subblock on rows $\{e_{30}, \frac{i}{\sqrt{2}}(e_{12}-e_{21})\}$ and columns $\{e_{03}, \frac{i}{\sqrt{2}}(e_{12}-e_{21})\}$ with squared Frobenius norm $37/36$ and squared determinant $1/36$, hence eigenvalues $1$ (in $G_3$) and $1/36 < 1/4$. Thus $\varepsilon_{\mathrm{AKLT}}^{(2)}(1) = 1/2 = 1/(3^1 - 1)$.
+
+For all $s \ge 2$, comparing the scaled quintuplet value $y_q := (1+3t^2)^2$ and singlet value $y_s := (1+3t)^2$ against $P_{\mathrm{trip}}$ yields the exact polynomial factorizations (machine-checked over $\ZZ[t]$ in \texttt{Benchmarks.lean}):
+\begin{align*}
+2 y_q - \bar{\tau}(t) &= t(t-1)(17t^2 + t + 6), & P_{\mathrm{trip}}(y_q) &= 8 t^2 (t-1)^2 (1+3t^2)^2, \\
+2 y_s - \bar{\tau}(t) &= t(1-t)(t^2 + 17t + 6), & P_{\mathrm{trip}}(y_s) &= 8 t^2 (t-1)^2 (1+3t)^2.
+\end{align*}
+For odd $s \ge 3$ ($t = -3^{-s} \in (-1/3,0)$), we have $2y_q - \bar{\tau}(t) > 0$ and $P_{\mathrm{trip}}(y_q) > 0$, so both roots satisfy $y_\pm(t) < y_q$; moreover, $1+3t < 1+3t^2$ implies $y_s < y_q$. Hence $\max_{\lambda < 1} \lambda = \lambda_q(t) = 1/(3^s-1)^2$. For even $s \ge 2$ ($t = 3^{-s} \in (0, 1/9]$), $2y_s - \bar{\tau}(t) > 0$ and $P_{\mathrm{trip}}(y_s) > 0$, so $y_\pm(t) < y_s$; and $3t > 3t^2$ implies $y_s > y_q$. Hence $\max_{\lambda < 1} \lambda = \lambda_s(t)$, proving~\eqref{eq:aklt-parity} for every $s \ge 1$.
+
+\textbf{Part (d).} Fix any finite volume $L = 2N + k \ge 7$ ($N \ge 3$, $k \in \{1,2\}$) in the Warzel--Young setup~\cite[Section~3.1, Theorem~3.1]{WY23}, where $H_n = \sum_{j=2}^n h_j$ ($2 \le n \le N$) satisfies $H_{[1,L]} \le H_N \le 3 H_{[1,L]}$, $G_n$ is the orthogonal projection onto $\ker H_n$, $g_n$ is the orthogonal projection onto $\ker h_n$, and all operators block-diagonalize on the invariant subspace $\mathcal{C}_{[1,L]}^\infty$ (denoted by superscript $\infty$). In their indexing, $E_1^\infty = I - G_2^\infty$, $E_m^\infty = G_m^\infty - G_{m+1}^\infty$ ($2 \le m \le N-1$), and $E_N^\infty = G_N^\infty$. Define the relabeled sequence of length $N - 1$ on $\HH := \mathcal{C}_{[1,L]}^\infty \cap (\ker H_N^\infty)^\perp$ by
+\[
+\widetilde{G}_0 := I, \qquad \widetilde{G}_m := G_{m+1}^\infty, \qquad \widetilde{E}_m := E_m^\infty = \widetilde{G}_{m-1} - \widetilde{G}_m, \qquad \widetilde{g}_m := g_{m+1}^\infty, \qquad \widetilde{Q}_m := I - \widetilde{g}_m
+\]
+for $1 \le m \le N-1$. We verify every hypothesis~\textbf{(H1)}--\textbf{(H3)} of Theorem~\ref{thm:collapse}(c) with $\ell = 3$ on $\HH$:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item \emph{Local coercivity and covering:} By~\cite[Theorem~3.1(1)]{WY23}, $h_{m+1}^\infty \ge 2\kappa (I - g_{m+1}^\infty) = 2\kappa \widetilde{Q}_m$ for every $1 \le m \le N-1$, so $H_N^\infty = \sum_{m=1}^{N-1} h_{m+1}^\infty \ge 2\kappa \sum_{m=1}^{N-1} \widetilde{Q}_m$, with covering multiplicity $d_1 = 3$ from $H_N \le 3 H_{[1,L]}$.
+\item \emph{Filtration and annihilation:} Because $H_{m+1} = \sum_{j=2}^{m+1} h_j \ge h_{m+1} \ge 0$ and $H_r \ge H_{m+1}$ for all $r \ge m+1$, frustration-freeness gives $\ker H_r \subseteq \ker H_{m+1} \subseteq \ker h_{m+1}$, hence $\widetilde{G}_m = G_{m+1}^\infty \le g_{m+1}^\infty = \widetilde{g}_m$. Therefore $\widetilde{Q}_m \widetilde{G}_m = 0$, which yields both $\widetilde{Q}_m \widetilde{G}_{N-1} = 0$ and $\widetilde{Q}_m \widetilde{E}_r = 0$ for all $r > m$. At $m = 1$, $H_2 = h_2$ implies $\widetilde{g}_1 = g_2^\infty = G_2^\infty = \widetilde{G}_1$, so $\widetilde{g}_1 \widetilde{E}_1 = G_2^\infty(I - G_2^\infty) = 0$ ($\varepsilon_1 = 0$).
+\item \emph{Finite-range commutation ($\ell = 3$):} By~\cite[Theorem~3.1(2)]{WY23}, $[g_{m+1}^\infty, E_r^\infty] \neq 0$ only if $r \in \{m-2, m-1, m\}$, so $[\widetilde{Q}_m, \widetilde{E}_r] = 0$ for every $r \le m - 3$.
+\item \emph{Uniform finite-volume overlap:} By~\cite[Theorem~3.1(3) and Section~3.2]{WY23} (and the analysis in~\cite[Appendix~A]{NWY21}), $\|\widetilde{g}_m \widetilde{E}_m\|^2 = \|g_{m+1}^\infty E_m^\infty\|^2 \le f(|\lambda|^2/2) := \sup_{n\ge 4} f_n(|\lambda|^2/2)$ for every $2 \le m \le N-1$ and every $L \ge 7$, where for $r := |\lambda|^2/2$ and $\beta_n = \frac{1}{\beta_+}\frac{1-\beta^n}{1-\beta^{n+1}}$ ($\beta_\pm = (1\pm\sqrt{1+4r})/2$, $\beta = \beta_-/\beta_+ \in (-1,0)$), the squared-norm computation in~\cite[Section~3.2]{WY23} gives
+\[
+f_n(r) = r\,\beta_n\beta_{n-2}\left(\frac{[1 - \beta_{n-1}(1+r)]^2}{1+2r} + \frac{r\,\beta_{n-3}(1-\beta_{n-1})^2}{1+r}\right),
+\]
+satisfying $f(|\lambda|^2/2) < 1/3$ for all $|\lambda| \le 7.4$.
+\end{enumerate}
+Applying Theorem~\ref{thm:collapse}(c) with chain length $N - 1$, $\ell = 3$, and uniform overlap bound $\varepsilon = \sqrt{f(|\lambda|^2/2)}$ (covering the non-uniform profile $\varepsilon_1 = 0$, $\varepsilon_m \le \varepsilon$ for $m \ge 2$) immediately yields $H_N^\infty \ge 2\kappa\,\Phi_3^\star(\sqrt{f(|\lambda|^2/2)})\,(I - G_N^\infty)$, and dividing by $d_1 = 3$ establishes the uniform finite-volume bound
+\[
+E_1(\mathcal{C}_{[1,L]}^\infty) \ge \frac{2\kappa}{3}\,\Phi_3^\star\!\left(\sqrt{f(|\lambda|^2/2)}\right) = \frac{2\kappa}{3}\left(\sqrt{1 - f(|\lambda|^2/2)} - \sqrt{2 f(|\lambda|^2/2)}\right)^2
+\]
+for every $L \ge 7$ and every $\lambda \neq 0$ with $f(|\lambda|^2/2) < 1/3$, approaching the exact amplification factor $3/2$ over $\frac{2\kappa}{3}(1 - \sqrt{3f(|\lambda|^2/2)})^2$ as $f \uparrow 1/3$ by~\eqref{eq:crit-ratio}. Table~\ref{tab:benchmarks} reports the exact 65-digit interval-certified finite-volume supremum $f(|\lambda|^2/2) = \sup_{n\ge 4} f_n(|\lambda|^2/2)$ (together with its maximizing index $n^\star$, certified against an explicit tail enclosure for all $n \ge 200$ in \texttt{verify/hp\_certify.py}), yielding a rigorous finite-volume improvement of $1.4895\times$ ($+49.0\%$) at $|\lambda| = 7.4$.
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\caption{Quantitative comparison on benchmark many-body models (Theorem~\ref{thm:benchmarks}): 1D spin-$1$ AKLT (top, $\ell = 2$) and Warzel--Young~\cite{WY23} $\nu=1/3$ truncated Haldane pseudopotential (bottom, $\ell = 3$, evaluated on the exact interval-certified finite-volume supremum $f(|\lambda|^2/2) = \sup_{n\ge 4} f_n(|\lambda|^2/2)$).}
+\label{tab:benchmarks}
+\smallskip
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\multicolumn{6}{c}{\textbf{1D Spin-$1$ AKLT Chain (Two-Block Overlap $\varepsilon_{\mathrm{AKLT}}^{(2)}(s)$, $\ell = 2$)}} \\
+\midrule
+$s$ & Exact $\varepsilon_{\mathrm{AKLT}}^{(2)}(s)$ & FNW ($1-2\varepsilon$) & Nachtergaele~\cite{Nac96} & $\Phi_2^\star(\varepsilon)$ & Gain over Nac. \\
+\midrule
+$1$ & $1/2$ & $0$ (fails) & $0.08578644$ & $0.13397460$ & $1.5617\times$ \\
+$2$ & $9/70$ & $0.74285714$ & $0.66940631$ & $0.74499136$ & $1.1129\times$ \\
+$3$ & $1/26$ & $0.92307692$ & $0.89417292$ & $0.92313384$ & $1.0324\times$ \\
+$4$ & $567/44854$ & $0.97471797$ & $0.96456541$ & $0.97471999$ & $1.0105\times$ \\
+$5$ & $1/242$ & $0.99173554$ & $0.98834644$ & $0.99173561$ & $1.0034\times$ \\
+\midrule
+\multicolumn{6}{c}{\textbf{Warzel--Young (2023) $\nu=1/3$ Truncated Pseudopotential ($\ell = 3$, $f = \sup_{n\ge 4} f_n$)}} \\
+\midrule
+$|\lambda|$ & $n^\star$ & $f(|\lambda|^2/2)$ & $\Phi_3^{\mathrm{Nac}}(\sqrt{f})$ & $\Phi_3^\star(\sqrt{f})$ & Gain over WY23 \\
+\midrule
+$1.0$ & $4$ & $0.006944$ & $0.732158$ & $0.772062$ & $1.0545\times$ \\
+$2.0$ & $4$ & $0.071111$ & $0.289573$ & $0.344176$ & $1.1886\times$ \\
+$4.0$ & $8$ & $0.209039$ & $0.043303$ & $0.058938$ & $1.3611\times$ \\
+$6.0$ & $14$ & $0.288871$ & $0.004772$ & $0.006921$ & $1.4503\times$ \\
+$7.0$ & $16$ & $0.315142$ & $0.000766$ & $0.001133$ & $1.4796\times$ \\
+$7.4$ & $18$ & $0.323985$ & $0.000199$ & $0.000297$ & $1.4895\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Four-Layer Computational and Formal Verification}\label{sec:verify}
+
+All algebraic identities, exact certificates, numerical enclosures, and Hilbert-space realizations in this paper are independently verified across four layers in the companion MIT-licensed repository \url{https://github.com/lluiseriksson/exact-martingale-spectral-gap-lean4}:
+
+\begin{enumerate}[label=\textbf{Layer \arabic*:},leftmargin=4.5em]
+\item \emph{Exact Rational/Integer Verification} (\texttt{verify/verify\_zero\_float.py}): pure $\QQ/\ZZ$ arithmetic (statically checked to contain no float literals, float/complex casts, or floating-point library imports, and guarded against \texttt{-O}). It certifies Pythagorean strict dominance ($\Phi_2^\star > \max(\Phi^{\mathrm{FNW}}, \Phi_2^{\mathrm{Nac}})$), the exact polynomial identity $\det M_L(z,r) = U_L(z) - r^2 U_{L-2}(z)$ and critical identity $U_L - U_{L-2} = 2T_L$ in $\QQ[z,r]$ for $2 \le L \le 12$, explicit rational Sion dual and Collatz--Wielandt certificates for every row of Table~\ref{tab:bipartite}, doubly-Pythagorean $\ell=3$ water-filling barrier-breaking witnesses, exact $\QQ[i]$ $16\times 16$ AKLT matrix verification for $1 \le s \le 5$, exact Frobenius-norm and determinant checks of the $3\times 3$ spin-$1$ block $K^{(1)}(t)$ on 10 rational points (uniquely fixing the degree-$\le 8$ polynomials in $\QQ[t]$), and the degenerate $s=1$ $2\times 2$ block.
+\item \emph{High-Precision Interval Arithmetic and Operator Tests} (\texttt{verify/hp\_certify.py} and \texttt{tests/test\_martingale.py}): pure 65-digit interval arithmetic (\texttt{mpmath.iv}, guarded against \texttt{-O}) certifying all Chebyshev--Robin roots across all four finite-size regimes, bipartite radical enclosures, water-filling gaps, and Table~\ref{tab:benchmarks}, paired with 41 \texttt{pytest -W error} tests checking random Hilbert-space projections, topological sweeps on random DAGs, directed trees, lifted acyclic bipartite chains, supercritical secular remainder scaling and exponential sharpness, full tensor-product $(\CC^3)^{\otimes 3s}$ AKLT projections, and exact Jordan--Wigner free-fermion unitary equivalence on the full $(\CC^2)^{\otimes L}$ PVBS Hilbert space.
+\item \emph{Machine-Checked Algebraic and Certificate Cores in Lean 4.36.0} (\texttt{lean/}): pure-\texttt{Init} Lean 4.36.0 library with no Mathlib, compiled with \texttt{-DwarningAsError=true}, without \texttt{sorry}, \texttt{native\_decide}, or \texttt{Classical.choice}. All 34 declared theorems are audited by \texttt{check\_axioms.py} via \texttt{AuditAxioms.lean} with axioms strictly in $\{\texttt{propext}, \texttt{Quot.sound}\}$. To be explicit about formalization scope, the Lean library formalizes only the integer-valued algebraic identities, all-$L$ Chebyshev--Robin recurrences evaluated over $\ZZ$, and decidable rational dual-certificate inequalities across four modules (\texttt{OrthogonalProjection}, \texttt{ChebyshevRobin}, \texttt{PerronSion}, and \texttt{Benchmarks}), including all-$L$ induction for $\det M_L(z,r) = U_L(z) - r^2 U_{L-2}(z)$, exact Young linearization, strict FNW/Nachtergaele dominance, all four Table~\ref{tab:bipartite} rational dual certificates, the $\ell=3$ water-filling weight inequality, the PVBS saturation identity, and the exact AKLT spin-$1$ triplet polynomial factorizations; no Hilbert-space operator theory is formalized in Lean, as all operator-theoretic arguments are proved analytically in Sections~\ref{sec:collapse}--\ref{sec:benchmarks} and numerically tested in Layer~2.
+\item \emph{Reproducible Manuscript and Continuous Integration:} self-contained LaTeX source paired with GitHub Actions continuous integration running all verification layers (executing Python without \texttt{-O} so every assertion runs live).
+\end{enumerate}
+
+\section{Discussion and Open Directions}\label{sec:discussion}
+
+Together with variational finite-size criteria and sharp detectability lemma constants, Theorems~\ref{thm:collapse}--\ref{thm:benchmarks} complete an exact variational picture for the quantum martingale method. Three natural open questions emerge from this framework:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Tensor-product realizability for $\ell \ge 3$ and bipartite graphs:} While Theorem~\ref{thm:benchmarks}(b) shows that $\Phi_2^\star(\varepsilon)$ is saturated across all $\varepsilon \in [0, 1/\sqrt{2}]$ by a local spin-$1/2$ Hamiltonian on $(\CC^2)^{\otimes L}$, it remains open whether every periodic graph optimum $\Gamma^\star(B;\boldsymbol{\varepsilon})$ and every $\Phi_\ell^\star(\varepsilon)$ ($\ell \ge 3$) is saturated by a translation-invariant frustration-free Hamiltonian on a finite-dimensional tensor-product spin lattice rather than solely by abstract commuting projections.
+\item \emph{Multi-step higher-dimensional finite-size edge modes:} For $\ell \ge 3$ and non-tree DAGs, Theorem~\ref{thm:collapse}(b) eliminates $(\cdot)_+$, yet the residual functional $\sum_v (c_v x_v - \varepsilon_v \|x_{N^-(v)}\|_2)^2$ remains genuinely nonlinear in $x$ (though convex in $p_v = x_v^2$). Characterizing its exact finite-size edge-mode bifurcation threshold $\varepsilon_{\mathrm{edge}}(L;\ell)$ for $\ell \ge 3$ is an inviting spectral problem.
+\item \emph{Distance-resolved applications to 2D AKLT and fractional quantum Hall models:} Theorem~\ref{thm:waterfilling} shows that bounding the secondary excitation norms $\sigma_{n,j} = \|(I-g_n)E_{n-j}\|$ ($j \ge 2$) breaks the $1/\sqrt{\ell}$ barrier whenever the profile hypotheses of Theorem~\ref{thm:waterfilling}(c) hold. Computing explicit decay estimates on $\sigma_{n,2}$ in the Warzel--Young $\nu=1/3$ truncated pseudopotential ($\ell=3$) or in two-dimensional boundary-state factorizations~\cite{Young26} could extend rigorous gapped parameter regimes beyond the single-parameter threshold $f(|\lambda|^2/2) < 1/3$.
+\end{enumerate}
+
+\section*{Disclosure}
+This research was directed, formulated, and audited by Lluis Eriksson, with computational exploration, Lean 4 formalization, and manuscript drafting assisted by Google Antigravity AI tools. All mathematical proofs, exact rational/interval certificates, and Lean 4.36.0 kernel verifications are publicly reproducible via the companion MIT repository.
+
+\begin{thebibliography}{99}
+
+\bibitem{AALV09}
+D.~Aharonov, I.~Arad, Z.~Landau, and U.~Vazirani,
+\emph{The detectability lemma and quantum gap amplification},
+Proc.\ 41st Annual ACM Symposium on Theory of Computing (STOC 2009), pp.~417--426, 2009.
+
+\bibitem{AAV16}
+A.~Anshu, I.~Arad, and T.~Vidick,
+\emph{Simple proof of the detectability lemma and spectral gap amplification},
+Phys.\ Rev.\ B \textbf{93}, 205142 (2016).
+
+\bibitem{Anshu20}
+A.~Anshu,
+\emph{Improved local spectral gap thresholds for lattices of finite dimension},
+Phys.\ Rev.\ B \textbf{101}, 165104 (2020).
+
+\bibitem{ARL20}
+H.~Abdul-Rahman, M.~Lemm, A.~Lucia, B.~Nachtergaele, and A.~Young,
+\emph{A class of two-dimensional AKLT models with a gap},
+in \emph{Analytic Trends in Mathematical Physics}, Contemp.\ Math.\ \textbf{741}, pp.~1--21, Amer.\ Math.\ Soc., 2020.
+
+\bibitem{BHNY15}
+S.~Bachmann, E.~Hamza, B.~Nachtergaele, and A.~Young,
+\emph{Product vacua and boundary state models in $d$-dimensions},
+J.\ Stat.\ Phys.\ \textbf{160}, 636--658 (2015).
+
+\bibitem{BN12}
+S.~Bachmann and B.~Nachtergaele,
+\emph{Product vacua with boundary states},
+Phys.\ Rev.\ B \textbf{86}, 035149 (2012).
+
+\bibitem{FNW92}
+M.~Fannes, B.~Nachtergaele, and R.~F.~Werner,
+\emph{Finitely correlated states on quantum spin chains},
+Commun.\ Math.\ Phys.\ \textbf{144}, 443--490 (1992).
+
+\bibitem{GM16}
+D.~Gosset and E.~Mozgunov,
+\emph{Local gap threshold for frustration-free spin systems},
+J.\ Math.\ Phys.\ \textbf{57}, 091901 (2016).
+
+\bibitem{Halmos69}
+P.~R.~Halmos,
+\emph{Two subspaces},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{144}, 381--389 (1969).
+
+\bibitem{KL18}
+M.~J.~Kastoryano and A.~Lucia,
+\emph{Divide and conquer method for proving gaps of frustration free Hamiltonians},
+J.\ Stat.\ Mech.\ (2018) 033105.
+
+\bibitem{Knabe88}
+S.~Knabe,
+\emph{Energy gaps and elementary excitations for certain VBS-quantum antiferromagnets},
+J.\ Stat.\ Phys.\ \textbf{52}, 627--638 (1988).
+
+\bibitem{KST99}
+D.~Kulkarni, D.~Schmidt, and S.-K.~Tsui,
+\emph{Eigenvalues of tridiagonal pseudo-Toeplitz matrices},
+Linear Algebra Appl.\ \textbf{297}, 63--80 (1999).
+
+\bibitem{LL24}
+M.~Lemm and A.~Lucia,
+\emph{Critical finite-size gap scaling for frustration-free Hamiltonians},
+arXiv:2407.01247 (2024).
+
+\bibitem{LM19}
+M.~Lemm and E.~Mozgunov,
+\emph{Spectral gaps of frustration-free spin systems with boundary},
+J.\ Math.\ Phys.\ \textbf{60}, 051901 (2019).
+
+\bibitem{LY93}
+S.~L.~Lu and H.-T.~Yau,
+\emph{Spectral gap and logarithmic Sobolev inequality for Kawasaki and Glauber dynamics},
+Commun.\ Math.\ Phys.\ \textbf{156}, 399--433 (1993).
+
+\bibitem{Nac96}
+B.~Nachtergaele,
+\emph{The spectral gap for some spin chains with discrete symmetry breaking},
+Commun.\ Math.\ Phys.\ \textbf{175}, 565--606 (1996).
+
+\bibitem{NPR13}
+S.~Noschese, L.~Pasquini, and L.~Reichel,
+\emph{Tridiagonal Toeplitz matrices: properties and novel applications},
+Numer.\ Linear Algebra Appl.\ \textbf{20}, 302--326 (2013).
+
+\bibitem{NSY19}
+B.~Nachtergaele, R.~Sims, and A.~Young,
+\emph{Quasi-locality bounds for quantum lattice systems. I. Lieb--Robinson bounds, quasi-local maps, and spectral flow automorphisms},
+J.\ Math.\ Phys.\ \textbf{60}, 061101 (2019).
+
+\bibitem{NWY21}
+B.~Nachtergaele, S.~Warzel, and A.~Young,
+\emph{Spectral gaps and incompressibility in a $\nu = 1/3$ fractional quantum Hall system},
+Commun.\ Math.\ Phys.\ \textbf{383}, 1093--1149 (2021).
+
+\bibitem{RMS26}
+M.~\'A.~Rozm\'an, A.~Moln\'ar, and N.~Schuch,
+\emph{Lower bounds on spectral gaps of parent Hamiltonians via tensor networks},
+arXiv:2607.19078 (2026).
+
+\bibitem{Sion58}
+M.~Sion,
+\emph{On general minimax theorems},
+Pacific J.\ Math.\ \textbf{8}, 171--176 (1958).
+
+\bibitem{SS03}
+W.~L.~Spitzer and S.~Starr,
+\emph{Improved bounds on the spectral gap above frustration free ground states of quantum spin chains},
+Lett.\ Math.\ Phys.\ \textbf{63}, 165--177 (2003).
+
+\bibitem{WY23}
+S.~Warzel and A.~Young,
+\emph{A bulk spectral gap in the presence of edge states for a truncated pseudopotential},
+Ann.\ Henri Poincar\'e \textbf{24}, 133--178 (2023).
+
+\bibitem{Young26}
+A.~Young,
+\emph{Spectral gap of the hexagonal AKLT model via boundary-state factorization},
+arXiv:2605.12184 (2026).
+
+\bibitem{Yueh05}
+W.-C.~Yueh,
+\emph{Eigenvalues of several tridiagonal matrices},
+Appl.\ Math.\ E-Notes \textbf{5}, 66--74 (2005).
+
+\end{thebibliography}
+
+\end{document}

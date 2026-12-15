@@ -1,0 +1,36 @@
+import ExactMartingale
+
+#print axioms ExactMartingale.young_linearization_identity
+#print axioms ExactMartingale.int_sq_nonneg
+#print axioms ExactMartingale.young_linearization_ge
+#print axioms ExactMartingale.young_zero_branch_le
+#print axioms ExactMartingale.projection_crossover_equiv
+#print axioms ExactMartingale.phi2_star_identity
+#print axioms ExactMartingale.phi2_star_strictly_dominates_fnw
+#print axioms ExactMartingale.phi2_star_strictly_dominates_nac
+#print axioms ExactMartingale.phi_ell_strict_subcritical_margin
+#print axioms ExactMartingale.phi_ell_critical_zero_crossing
+#print axioms ExactMartingale.chebU_at_one
+#print axioms ExactMartingale.chebT_at_one
+#print axioms ExactMartingale.chebU_sub_eq_two_chebT
+#print axioms ExactMartingale.leadingMinor_decomp
+#print axioms ExactMartingale.chebyshev_robin_det_all_L
+#print axioms ExactMartingale.critical_det_all_L
+#print axioms ExactMartingale.edge_bifurcation_all_L
+#print axioms ExactMartingale.edge_bifurcation_four_a_sq
+#print axioms ExactMartingale.bipartite_1_3_eps_half_dual_cert
+#print axioms ExactMartingale.bipartite_1_3_eps_three_fifths_dual_cert
+#print axioms ExactMartingale.bipartite_1_4_eps_half_dual_cert
+#print axioms ExactMartingale.bipartite_2_5_eps_two_fifths_dual_cert
+#print axioms ExactMartingale.waterfilling_weight_bound_ell3
+#print axioms ExactMartingale.waterfilling_witness_5_12_13
+#print axioms ExactMartingale.waterfilling_witness_7_24_25
+#print axioms ExactMartingale.pvbs_exact_saturation_identity
+#print axioms ExactMartingale.aklt_odd_quintuplet_dominates
+#print axioms ExactMartingale.aklt_even_singlet_dominates
+#print axioms ExactMartingale.aklt_s1_beats_fnw_and_nac
+#print axioms ExactMartingale.aklt_s2_exact_rational
+#print axioms ExactMartingale.aklt_s3_s4_exact_rationals
+#print axioms ExactMartingale.aklt_triplet_dom_odd_trace
+#print axioms ExactMartingale.aklt_triplet_dom_even_trace
+#print axioms ExactMartingale.aklt_triplet_dom_odd_poly_factor
